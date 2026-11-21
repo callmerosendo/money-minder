@@ -1,43 +1,110 @@
 # MoneyMinder
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.1.0.
+MoneyMinder is a personal-finance dashboard built with Angular 22. It tracks
+accounts, income and expenses, transfers, savings goals, reminders, credit and
+debit cards, and loans. The application renders on the server, prerenders public
+pages, and loads authenticated dashboard routes on the client.
 
-## Development server
+The backend is a separate NestJS API consumed over HTTP. This repository contains
+only the Angular frontend.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Stack
 
-## Code scaffolding
+- Angular 22 with standalone components, signals, and zoneless change detection
+- `@ngrx/signals` signal stores
+- Angular SSR with Express (`server.ts`)
+- Tailwind CSS v4, ApexCharts, and Better Auth
+- oxlint and oxfmt for linting and formatting
+- Vitest via the Angular unit-test builder
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Requirements
 
-## Build
+- Node `^22.22.3 || ^24.15.0 || >=26.0.0` (required by Angular 22)
+- pnpm `12.18.0` (`corepack enable` will pick up the pinned version)
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Getting started
+
+```bash
+pnpm install
+pnpm start
+```
+
+Open `http://localhost:4200/`. The dev server reloads when source files change.
+
+`pnpm install` also runs `lefthook install` and registers the Git hooks.
+
+## Scripts
+
+| Command                       | What it does                                                  |
+| ----------------------------- | ------------------------------------------------------------- |
+| `pnpm start`                  | Start the development server on port 4200                     |
+| `pnpm build`                  | Production build plus SSR bundles in `dist/money-minder`      |
+| `pnpm watch`                  | Development build in watch mode                               |
+| `pnpm serve:ssr:money-minder` | Serve the built app on port 4000 (or `PORT`)                  |
+| `pnpm lint`                   | Run oxlint                                                    |
+| `pnpm lint:fix`               | Run oxlint and apply safe fixes                               |
+| `pnpm fmt`                    | Format the repository with oxfmt                              |
+| `pnpm fmt:check`              | Check formatting without writing files                        |
+| `pnpm test`                   | Run unit tests with the Angular Vitest runner                 |
+| `pnpm ng`                     | Run Angular CLI commands, e.g. `pnpm ng generate component x` |
+
+## API and authentication
+
+API configuration lives in `src/app/constants/api.ts`. The app currently points
+at `https://money-minder-api-mqz9.onrender.com`. To use a locally running
+backend, change `API_ORIGIN` to `http://localhost:7373`; the backend CORS
+configuration already allows `http://localhost:4200`.
+
+Authentication is handled by Better Auth. The backend session cookie is sent with
+credentials, and a bearer token is stored in `localStorage` when the API returns
+it through the `set-auth-token` header. The OAuth callback points to
+`${window.location.origin}/login`, which must be listed in the backend's
+`trustedOrigins`.
 
 ## Server-side rendering
 
-The Node server uses Angular's `AngularNodeAppEngine`. Build the app, then run
-`pnpm serve:ssr:money-minder` to start it on port 4000 (or the port in `PORT`).
-The build's `security.allowedHosts` list permits local access; add your deployed
-hostname there or set `NG_ALLOWED_HOSTS` to a comma-separated list of allowed
-hostnames in the server environment.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Installing skills
-
-`.agents/` is ignored in this project, to install and use those skills, run:
+Build the app first, then start the Express server:
 
 ```bash
-npx skills experimental_install
+pnpm build
+pnpm serve:ssr:money-minder
 ```
 
-## Further help
+The server listens on `PORT` or `4000`. Authenticated dashboard routes are
+rendered on the client because the server cannot access the browser session.
+Public pages are prerendered. When deploying behind another hostname, add it to
+`security.allowedHosts` in `angular.json` or set `NG_ALLOWED_HOSTS` to a
+comma-separated list in the server environment.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Testing
+
+The unit-test target uses the Vitest runner (`angular.json`), not Karma. The
+repository does not currently include test files, and `pnpm test` reports a
+missing DOM environment. Install `jsdom` or `happy-dom` as a dev dependency
+before adding tests.
+
+After that, run a focused test file with:
+
+```bash
+pnpm test --watch=false --include src/app/path/file.spec.ts
+```
+
+## Project structure
+
+```text
+src/app/
+  core/          App-wide UI, auth interceptor, notifications
+  dashboard/     Authenticated feature pages and shared dashboard UI
+  layouts/       Public and dashboard layouts
+  services/      HTTP reads/writes, auth session, notifications
+  store/         @ngrx/signals stores and ledger refresh
+  models/        API request/response and form types
+  utils/         Money, platform, and error helpers
+  adapters/      API response to view-model mapping
+server.ts        Express + AngularNodeAppEngine server
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup checks, commit conventions,
+and code guidelines. Agent-specific context lives in [AGENTS.md](./AGENTS.md).
