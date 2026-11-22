@@ -90,4 +90,4 @@ Please include the verification you ran in the pull request description.
 - Link the related issue when one exists.
 
 Questions and bug reports are welcome in the
-[issue tracker](https://github.com/Roosendo/money-minder/issues).
+[issue tracker](https://github.com/callmerosendo/money-minder/issues).
