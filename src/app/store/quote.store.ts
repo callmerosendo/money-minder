@@ -11,9 +11,9 @@ type QuoteState = {
 
 const initialState: QuoteState = {
   quote: {
-    phrase: "",
-    movie: "",
-    character: "",
+    phrase: "Se está cargando una frase",
+    movie: "Money Minder",
+    character: "Rosendo",
   },
 };
 
