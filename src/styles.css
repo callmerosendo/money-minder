@@ -7,7 +7,7 @@
 @import "@fontsource-variable/newsreader";
 @import "tailwindcss";
 /* v1 of the animations package ships CSS, so it is imported as a stylesheet. */
-@import "@midudev/tailwind-animations";
+@import "tailwind-animations";
 /* Tailwind v4 no longer discovers the JavaScript config automatically. */
 @config "../tailwind.config.js";
 /* Tailwind preflight resets heads after the imported base file, so restore the almanac scale inside the base layer, after it. */
