@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://money-minder-api-mqz9.onrender.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

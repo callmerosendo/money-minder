@@ -63,6 +63,7 @@ export class AuthCacheService {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
+      this.captureTokenFromHash();
       void this.ensureSession();
     } else {
       this.loadingSession.set(false);
@@ -103,6 +104,23 @@ export class AuthCacheService {
       this.currentUser.set(null);
       return null;
     }
+  }
+
+  private captureTokenFromHash(): void {
+    const hash = window.location.hash;
+    if (!hash || hash.length <= 1) return;
+
+    const params = new URLSearchParams(hash.slice(1));
+    const token = params.get("token");
+    if (!token) return;
+
+    try {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } catch {
+      // Storage can be unavailable in private browsing; cookies still work.
+    }
+
+    history.replaceState(null, "", window.location.pathname + window.location.search);
   }
 
   private captureToken(response: HttpResponse<unknown>): void {

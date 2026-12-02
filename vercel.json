@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://money-minder-api-mqz9.onrender.com/api/:path*"
+    }
+  ]
+}
