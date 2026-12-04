@@ -35,7 +35,7 @@ export const CashFlowStore = signalStore(
     },
   })),
   withHooks({
-    async onInit(store) {
+    onInit(store) {
       if (isBrowserPlatform()) void store.updateCashFlow();
     },
   }),
