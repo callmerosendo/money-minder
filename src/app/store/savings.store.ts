@@ -1,62 +1,81 @@
-import { inject, InjectionToken } from "@angular/core";
-import type { Saving } from "@app/models";
-import { ApiCallsService } from "@app/services";
+import { computed, inject, InjectionToken } from "@angular/core";
+import { CreateSavingPayload, Saving, UpdateSavingPayload } from "@app/models";
+import { ApiCallsService, FormSubmitService } from "@app/services";
 import { isBrowserPlatform } from "@app/utils";
-import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
-import { withEntities } from "@ngrx/signals/entities";
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from "@ngrx/signals";
+import {
+  prependEntity,
+  removeAllEntities,
+  removeEntity,
+  setAllEntities,
+  updateEntity,
+  withEntities,
+} from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
 
-type SavingsState = {
-  savings: Saving[];
-};
+type SavingsState = { loading: boolean; error: string | null; saving: boolean };
 
-const initialState: SavingsState = {
-  savings: [],
-};
+const initialState: SavingsState = { loading: false, error: null, saving: false };
 
-const SAVINGS_STATE = new InjectionToken("SavingsState", {
+export const SAVINGS_STATE = new InjectionToken<SavingsState>("SavingsState", {
   factory: () => initialState,
 });
 
 export const SavingsStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(SAVINGS_STATE)),
-  withEntities<SavingsState>(),
-  withMethods((store, apiCallsService = inject(ApiCallsService)) => ({
-    clearSavings(): void {
-      patchState(store, { savings: initialState.savings });
+  withEntities<Saving>(),
+  withComputed(({ entities }) => ({ savings: computed(() => entities()) })),
+  withMethods((store, api = inject(ApiCallsService), formSubmit = inject(FormSubmitService)) => ({
+    clearSavings: () => patchState(store, removeAllEntities(), { error: null }),
+
+    async createSaving(payload: CreateSavingPayload): Promise<Saving> {
+      patchState(store, { saving: true });
+      try {
+        const saving = await firstValueFrom(formSubmit.savingSubmit(payload));
+        patchState(store, prependEntity(saving));
+        return saving;
+      } finally {
+        patchState(store, { saving: false });
+      }
+    },
+
+    async removeSaving(id: string): Promise<void> {
+      await firstValueFrom(formSubmit.deleteSaving(id));
+      patchState(store, removeEntity(id));
+    },
+
+    async updateSaving(id: string, payload: UpdateSavingPayload): Promise<void> {
+      patchState(store, { loading: true });
+      try {
+        const saving = await firstValueFrom(formSubmit.editSaving(id, payload));
+        patchState(store, updateEntity({ id: saving.id, changes: saving }));
+      } finally {
+        patchState(store, { loading: false });
+      }
     },
 
     async updateSavings(): Promise<void> {
-      const savings = await firstValueFrom(apiCallsService.getSavings());
-      patchState(store, { savings });
-    },
-
-    addSaving(saving: Saving): void {
-      patchState(store, { savings: [saving, ...store.savings()] });
-    },
-
-    editSaving(saving: Saving): void {
-      patchState(store, {
-        savings: store.savings().map((s) => (s.id === saving.id ? { ...s, ...saving } : s)),
-      });
-    },
-
-    removeSaving(id: string): void {
-      patchState(store, { savings: store.savings().filter((saving) => saving.id !== id) });
+      patchState(store, { loading: true, error: null });
+      try {
+        const savings = await firstValueFrom(api.getSavings());
+        patchState(store, setAllEntities(savings), { loading: false });
+      } catch (e) {
+        console.error("Error fetching savings:", e);
+        patchState(store, removeAllEntities(), { loading: false, error: "load_failed" });
+      }
     },
   })),
   withHooks({
-    async onInit(store, apiCallsService = inject(ApiCallsService)) {
-      if (!isBrowserPlatform()) return;
-
-      try {
-        const savings = await firstValueFrom(apiCallsService.getSavings());
-        patchState(store, { savings });
-      } catch (error) {
-        console.error("Error fetching savings:", error);
-        patchState(store, { savings: initialState.savings });
-      }
+    onInit(store) {
+      if (isBrowserPlatform()) void store.updateSavings();
     },
   }),
 );

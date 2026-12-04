@@ -3,12 +3,11 @@ import { FormsModule } from "@angular/forms";
 
 import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
 import type { CreateSavingPayload, Saving, UpdateSavingPayload } from "@app/models";
-import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
+import { AlertService, AuthCacheService } from "@app/services";
 import { GoalModalDeleteComponent } from "./goal-modal-delete";
 import { GoalModalEditComponent } from "./goal-modal-edit";
 import { SavingsStore } from "@app/store";
 import { SavingsCardComponent } from "@app/dashboard/common/savings-card/savings-card.component";
-import { firstValueFrom } from "rxjs";
 
 const emptyForm = (): CreateSavingPayload => ({
   name: "",
@@ -32,7 +31,6 @@ type ModalState = { kind: "edit" | "delete"; saving: Saving } | null;
   ],
 })
 export default class GoalsComponent {
-  private readonly formSubmit = inject(FormSubmitService);
   private readonly alerts = inject(AlertService);
   readonly store = inject(SavingsStore);
   readonly isLogged = inject(AuthCacheService).isLoggedIn;
@@ -54,8 +52,7 @@ export default class GoalsComponent {
     if (this.submitting()) return;
     this.submitting.set(true);
     try {
-      const saving = await firstValueFrom(this.formSubmit.savingSubmit(this.formData));
-      this.store.addSaving(saving);
+      await this.store.createSaving(this.formData);
       this.formData = emptyForm();
       this.alerts.showSuccess({ feature: "saving", action: "create" });
     } catch {
@@ -69,8 +66,7 @@ export default class GoalsComponent {
     const id = this.modal()?.saving.id;
     if (!id) return;
     try {
-      const updated = await firstValueFrom(this.formSubmit.editSaving(id, payload));
-      this.store.editSaving(updated);
+      await this.store.updateSaving(id, payload);
       this.closeModal();
       this.alerts.showInfo({ feature: "saving", action: "update" });
     } catch {
@@ -80,7 +76,6 @@ export default class GoalsComponent {
 
   async deleteSaving(id: string) {
     try {
-      await firstValueFrom(this.formSubmit.deleteSaving(id));
       this.store.removeSaving(id);
       this.closeModal();
       this.alerts.showInfo({ feature: "saving", action: "delete" });
