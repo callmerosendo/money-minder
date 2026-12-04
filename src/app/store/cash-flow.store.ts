@@ -1,46 +1,42 @@
 import { InjectionToken, inject } from "@angular/core";
-import type { LegacyCashFlowItem } from "@app/models";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
+import { LegacyCashFlowItem } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
 
 type CashFlowState = {
   cashFlow: LegacyCashFlowItem[];
+  loading: boolean;
+  error: string | null;
 };
 
-const initialState: CashFlowState = {
-  cashFlow: [],
-};
+const initialState: CashFlowState = { cashFlow: [], loading: false, error: null };
 
-const CASH_FLOW_STATE = new InjectionToken<CashFlowState>("CashFlowState", {
+export const CASH_FLOW_STATE = new InjectionToken<CashFlowState>("CashFlowState", {
   factory: () => initialState,
 });
 
 export const CashFlowStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(CASH_FLOW_STATE)),
-  withMethods((store, apiCallsService = inject(ApiCallsService)) => ({
-    clearCashFlow(): void {
-      patchState(store, { cashFlow: initialState.cashFlow });
-    },
+  withMethods((store, api = inject(ApiCallsService)) => ({
+    clearCashFlow: () => patchState(store, { cashFlow: [], error: null }),
 
     async updateCashFlow(): Promise<void> {
-      const cashFlow = await firstValueFrom(apiCallsService.getCashFlow());
-      patchState(store, { cashFlow });
+      patchState(store, { loading: true, error: null });
+      try {
+        const cashFlow = await firstValueFrom(api.getCashFlow());
+        patchState(store, { cashFlow, loading: false });
+      } catch (e) {
+        console.error("Error fetching cash flow:", e);
+        patchState(store, { cashFlow: [], loading: false, error: "load_failed" });
+      }
     },
   })),
   withHooks({
-    async onInit(store, apiCallsService = inject(ApiCallsService)) {
-      if (!isBrowserPlatform()) return;
-
-      try {
-        const cashFlow = await firstValueFrom(apiCallsService.getCashFlow());
-        patchState(store, { cashFlow });
-      } catch (error) {
-        console.error("Error fetching cash flow:", error);
-        patchState(store, { cashFlow: initialState.cashFlow });
-      }
+    async onInit(store) {
+      if (isBrowserPlatform()) void store.updateCashFlow();
     },
   }),
 );
