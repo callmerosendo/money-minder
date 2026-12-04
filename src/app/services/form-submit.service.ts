@@ -31,6 +31,7 @@ import type {
   Saving,
   Transaction,
   TransferTransaction,
+  UpdateAccountPayload,
   UpdateCategoryPayload,
   UpdateLoanPaymentPayload,
   UpdateReminderPayload,
@@ -236,6 +237,11 @@ export class FormSubmitService {
   archiveAccount(id: string): Observable<ArchiveAccountResponse> {
     const url = `${API_BASE_URL}/accounts/${id}/archive`;
     return this.http.post<ArchiveAccountResponse>(url, {}).pipe(catchError(this.handleError));
+  }
+
+  updateAccount(id: string, payload: UpdateAccountPayload): Observable<Account> {
+    const url = `${API_BASE_URL}/accounts/${id}`;
+    return this.http.patch<Account>(url, payload).pipe(catchError(this.handleError));
   }
 
   /**

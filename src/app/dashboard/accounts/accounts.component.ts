@@ -3,11 +3,13 @@ import { Component, HostListener, computed, inject, signal } from "@angular/core
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 
-import { SubmitBttnComponent } from "@app/core";
-import type { AccountType, ApiAccount, WritableAccountType } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
-import { AccountsStore } from "@app/store";
-import { extractApiErrorMessage, isValidNonNegativeMoney, toMoney } from "@app/utils";
+import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
+import type { AccountType } from "@app/models/API_RESPONSES.model";
+import type { ApiAccount, WritableAccountType } from "@app/models/api.model";
+import { AlertService } from "@app/services/alert.service";
+import { AccountsStore } from "@app/store/accounts.store";
+import { extractApiErrorMessage } from "@app/utils/api-error";
+import { isValidNonNegativeMoney, toMoney } from "@app/utils/money";
 
 interface AccountForm {
   name: FormControl<string>;
@@ -22,7 +24,6 @@ interface AccountForm {
   templateUrl: "./accounts.component.html",
 })
 export default class AccountsComponent {
-  private readonly formSubmit = inject(FormSubmitService);
   readonly store = inject(AccountsStore);
   readonly alertService = inject(AlertService);
 
@@ -74,25 +75,18 @@ export default class AccountsComponent {
       return;
     }
 
-    this.formSubmit
-      .accountSubmit({
+    try {
+      this.store.createAccount({
         name: values.name.trim(),
         type: values.type,
         openingBalance: toMoney(values.openingBalance),
         openingBalanceDate: values.openingBalanceDate,
-      })
-      .subscribe({
-        next: (account) => {
-          this.store.addAccount(account);
-          this.alertService.showSuccess({ feature: "account", action: "create" });
-          this.resetForm();
-          // The create response may not include the derived balance fields.
-          void this.store.refresh().catch((error) => {
-            console.error("Error refreshing accounts:", error);
-          });
-        },
-        error: (error: unknown) => this.handleError(error, "No se pudo crear la cuenta."),
       });
+      this.alertService.showSuccess({ feature: "account", action: "create" });
+      this.resetForm();
+    } catch (e) {
+      this.handleError(e, "No se pudo crear la cuenta");
+    }
   }
 
   accountTypeLabel(type: AccountType): string {
@@ -130,17 +124,14 @@ export default class AccountsComponent {
 
     if (!account) return;
 
-    this.formSubmit.archiveAccount(account.id).subscribe({
-      next: () => {
-        this.store.removeAccount(account.id);
-        this.closeArchive();
-        this.alertService.showSuccess({ feature: "account", action: "delete" });
-      },
-      error: (error: unknown) => {
-        this.closeArchive();
-        this.handleError(error, "No se pudo archivar la cuenta.", "delete");
-      },
-    });
+    try {
+      this.store.archiveAccount(account.id);
+      this.closeArchive();
+      this.alertService.showSuccess({ feature: "account", action: "delete" });
+    } catch (e) {
+      this.closeArchive();
+      this.handleError(e, "No se pudo archivar la cuenta.", "delete");
+    }
   }
 
   private handleInvalidForm(): void {
