@@ -7,5 +7,5 @@ import { QuoteStore } from "@app/store";
 })
 export class QuoteComponent {
   readonly store = inject(QuoteStore);
-  quote = this.store.quote;
+  quote = this.store.displayQuote;
 }

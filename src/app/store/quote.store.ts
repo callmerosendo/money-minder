@@ -1,52 +1,59 @@
-import { InjectionToken, inject } from "@angular/core";
-import type { DailyPhraseResponse } from "@app/models";
+import { computed, inject, InjectionToken } from "@angular/core";
+import { DailyPhraseResponse } from "@app/models";
 import { ApiCallsService } from "@app/services";
 import { isBrowserPlatform } from "@app/utils";
-import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
 
-type QuoteState = {
-  quote: DailyPhraseResponse;
+type QuoteState = { quote: DailyPhraseResponse | null; loading: boolean; error: boolean };
+
+const initialState: QuoteState = { quote: null, loading: false, error: false };
+
+const LOADING_QUOTE: DailyPhraseResponse = {
+  phrase: "Se está cargando una frase",
+  movie: "Money Minder",
+  character: "Rosendo",
+};
+const ERROR_QUOTE: DailyPhraseResponse = {
+  phrase: "No se pudo cargar la frase",
+  movie: "Money Minder",
+  character: "Rosendo",
 };
 
-const initialState: QuoteState = {
-  quote: {
-    phrase: "Se está cargando una frase",
-    movie: "Money Minder",
-    character: "Rosendo",
-  },
-};
-
-const QUOTE_STATE = new InjectionToken<QuoteState>("QuoteState", {
+export const QUOTE_STATE = new InjectionToken<QuoteState>("QuoteState", {
   factory: () => initialState,
 });
 
 export const QuoteStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(QUOTE_STATE)),
-  withMethods((store, apiCallsService = inject(ApiCallsService)) => ({
-    deleteQuote(): void {
-      patchState(store, { quote: initialState.quote });
-    },
+  withComputed(({ quote, error }) => ({
+    displayQuote: computed(() => quote() ?? (error() ? ERROR_QUOTE : LOADING_QUOTE)),
+  })),
+  withMethods((store, api = inject(ApiCallsService)) => ({
+    resetQuote: () => patchState(store, initialState),
 
-    async updateQuote(): Promise<void> {
-      const quote = (await firstValueFrom(apiCallsService.getQuote())) ?? initialState.quote;
-      patchState(store, { quote });
+    async loadQuote(): Promise<void> {
+      patchState(store, { loading: true, error: false });
+      try {
+        const quote = await firstValueFrom(api.getQuote());
+        patchState(store, { quote: quote ?? null, loading: false });
+      } catch (e) {
+        console.error("Error fetching quote:", e);
+        patchState(store, { loading: false, error: true });
+      }
     },
   })),
   withHooks({
-    async onInit(store, apiCallsService = inject(ApiCallsService)) {
-      if (!isBrowserPlatform()) return;
-
-      try {
-        const quote = (await firstValueFrom(apiCallsService.getQuote())) ?? initialState.quote;
-        patchState(store, { quote });
-      } catch (error) {
-        console.error("Error fetching quote:", error);
-        patchState(store, {
-          quote: { phrase: "Error fetching quote", movie: "Errorland", character: "Error" },
-        });
-      }
+    onInit(store) {
+      if (isBrowserPlatform()) void store.loadQuote();
     },
   }),
 );
