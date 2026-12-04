@@ -273,6 +273,12 @@ importers:
       '@angular/compiler-cli':
         specifier: ^22.3.2
         version: 22.3.2(@angular/compiler@22.3.2)(typescript@6.0.3)
+      '@angular/language-server':
+        specifier: ^22.3.2
+        version: 22.3.2
+      '@angular/language-service':
+        specifier: ^22.3.2
+        version: 22.3.2
       '@commitlint/cli':
         specifier: ^21.3.0
         version: 21.3.0(conventional-commits-parser@7.1.3)(typescript@6.0.3)
@@ -459,6 +465,15 @@ packages:
       '@angular/core': 22.3.2
       '@angular/platform-browser': 22.3.2
       rxjs: ^6.5.3 || ^7.4.0
+
+  '@angular/language-server@22.3.2':
+    resolution: {integrity: sha512-4la3agSHK73dWDlA2Uzl5DpauI0EIdT7xVtQ0/yoos1HoofdGoqBXjCvZgOO9VM3ikpCYrXn+hYXiAGlEfG0DQ==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    hasBin: true
+
+  '@angular/language-service@22.3.2':
+    resolution: {integrity: sha512-GKA5m7YNNYoheYibpYF9ymyAxxb+JIF75e3JKprTZIwXZP0xodUzayuTe3+wZjU2zq0Ige75hskn5oSNyE/mkA==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
   '@angular/platform-browser@22.3.2':
     resolution: {integrity: sha512-D4KlAq7PD9tkpyn5NgaIPzVVWNIZZH9hQuXMULxwCsB9XNhaF+0ciGHCvoqHZZA1vnXg84bPeIB3lo38Jnk7ng==}
@@ -4526,6 +4541,13 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.9.1
       zod: 4.6.6
+
+  '@angular/language-server@22.3.2':
+    dependencies:
+      '@angular/language-service': 22.3.2
+      typescript: 6.0.3
+
+  '@angular/language-service@22.3.2': {}
 
   '@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.3))':
     dependencies:

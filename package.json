@@ -47,6 +47,8 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.2",
+    "@angular/language-server": "^22.3.2",
+    "@angular/language-service": "^22.3.2",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@fullhuman/postcss-purgecss": "9.1.0",
