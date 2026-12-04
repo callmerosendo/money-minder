@@ -1,7 +1,7 @@
 import { computed, inject, InjectionToken } from "@angular/core";
-import { DailyPhraseResponse } from "@app/models";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
+import type { DailyPhraseResponse } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 import {
   patchState,
   signalStore,
