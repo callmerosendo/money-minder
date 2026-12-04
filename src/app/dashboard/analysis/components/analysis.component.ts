@@ -3,9 +3,8 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 
 import { ChartComponent, toCategoryPieSpec } from "@app/charts";
-import { NotLoggedComponent } from "@app/core";
 import type { MonthlyReportResponse, SpecialsCategoryItem } from "@app/models";
-import { ApiCallsService, AuthCacheService } from "@app/services";
+import { ApiCallsService } from "@app/services/api-calls.service";
 import { subtractMoney } from "@app/utils";
 import { catchError, of, switchMap, type Observable } from "rxjs";
 
@@ -14,12 +13,11 @@ const INITIAL_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStar
 
 @Component({
   selector: "app-analysis",
-  imports: [ChartComponent, NotLoggedComponent, CurrencyPipe],
+  imports: [ChartComponent, CurrencyPipe],
   templateUrl: "./analysis.component.html",
 })
 export default class AnalysisComponent {
   private readonly apiCalls = inject(ApiCallsService);
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly month = signal(INITIAL_MONTH);
 

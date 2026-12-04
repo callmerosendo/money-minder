@@ -2,9 +2,9 @@ import { Component, HostListener, computed, inject, signal } from "@angular/core
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 
-import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
+import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import type { DebitCard } from "@app/models";
-import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
+import { AlertService, FormSubmitService } from "@app/services";
 import { AccountsStore, DebitCardsStore } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
 
@@ -16,7 +16,7 @@ interface DebitCardForm {
 
 @Component({
   selector: "app-debit-cards",
-  imports: [ReactiveFormsModule, SubmitBttnComponent, RouterLink, NotLoggedComponent],
+  imports: [ReactiveFormsModule, SubmitBttnComponent, RouterLink],
   templateUrl: "./debit-cards.component.html",
 })
 export default class DebitCardsComponent {
@@ -24,7 +24,6 @@ export default class DebitCardsComponent {
   private readonly accountsStore = inject(AccountsStore);
   readonly store = inject(DebitCardsStore);
   readonly alertService = inject(AlertService);
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly debitCards = this.store.debitCards;
   readonly deleteTarget = signal<DebitCard | null>(null);

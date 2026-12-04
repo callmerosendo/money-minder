@@ -6,4 +6,4 @@ import { LoginBttnComponent } from "../login-bttn/login-bttn.component";
   imports: [LoginBttnComponent],
   templateUrl: "./not-logged.component.html",
 })
-export class NotLoggedComponent {}
+export default class NotLoggedComponent {}

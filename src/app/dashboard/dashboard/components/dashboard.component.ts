@@ -1,6 +1,5 @@
-import { Component, inject } from "@angular/core";
+import { Component } from "@angular/core";
 
-import { AuthCacheService } from "../../../services";
 import { CashFlowComponent } from "./cash-flow";
 import { FinancialSummaryComponent } from "./financial-summary";
 import { GoalComponent } from "./goals";
@@ -22,6 +21,4 @@ import { RemindersComponent } from "./reminders";
     QuoteComponent,
   ],
 })
-export default class DashboardComponent {
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
-}
+export default class DashboardComponent {}

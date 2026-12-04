@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, type Signal, computed, inject } from "@angular/core";
 import { type FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
+import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import type { LoanDirection, LoanPaymentHistoryItem, UpdateLoanPaymentPayload } from "@app/models";
 import {
   AlertService,
@@ -9,12 +9,11 @@ import {
   LoansStateService,
   PaymentStateService,
   FormSubmitService,
-  AuthCacheService,
 } from "@app/services";
 
 @Component({
   selector: "app-loans",
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, SubmitBttnComponent, NotLoggedComponent],
+  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, SubmitBttnComponent],
   templateUrl: "./loans.component.html",
   providers: [LoansFormService, LoansStateService, PaymentStateService],
 })
@@ -27,7 +26,6 @@ export default class LoansComponent {
 
   readonly loans = this.loansState.loans;
   readonly editingPaymentId = this.paymentState.editingPaymentId;
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly addLoanForm: Signal<FormGroup> = computed(() => this.loansForm.createLoanForm());
   readonly editPaymentForm: Signal<FormGroup> = computed(() => this.loansForm.createEditForm());

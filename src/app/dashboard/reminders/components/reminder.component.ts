@@ -1,13 +1,13 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
+import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import type {
   CreateReminderPayload,
   Reminder,
   ReminderRecurrence,
   UpdateReminderPayload,
 } from "@app/models";
-import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
+import { AlertService, FormSubmitService } from "@app/services";
 import { ReminderDeleteComponent } from "./reminder-delete";
 import { ReminderEditComponent } from "./reminder-edit";
 import { RemindersStore } from "@app/store";
@@ -21,14 +21,12 @@ import { RemindersCardComponent } from "@app/dashboard/common/reminders-card/rem
     ReminderEditComponent,
     ReminderDeleteComponent,
     SubmitBttnComponent,
-    NotLoggedComponent,
     RemindersCardComponent,
   ],
 })
 export default class RemindersComponent {
   private readonly formSubmit = inject(FormSubmitService);
   readonly store = inject(RemindersStore);
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
   selectedReminder: Reminder | null = null;
   isReminderEditOpen = signal<boolean>(false);
   isReminderDeleteOpen = signal<boolean>(false);

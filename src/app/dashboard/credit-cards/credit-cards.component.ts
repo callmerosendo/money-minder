@@ -1,9 +1,9 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
+import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
-import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
+import { AlertService, FormSubmitService } from "@app/services";
 import { CreditCardsStore } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
 import { ModalDeleteCcComponent } from "./modal-delete-cc";
@@ -24,7 +24,6 @@ interface TemplateFormCC {
     DatePipe,
     CurrencyPipe,
     ModalDeleteCcComponent,
-    NotLoggedComponent,
   ],
   templateUrl: "./credit-cards.component.html",
 })
@@ -32,7 +31,6 @@ export default class CreditCardsComponent {
   private readonly formSubmit = inject(FormSubmitService);
   readonly store = inject(CreditCardsStore);
   readonly alertService = inject(AlertService);
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly creditCards = this.store.creditCards;
   readonly purchases = this.store.purchases;

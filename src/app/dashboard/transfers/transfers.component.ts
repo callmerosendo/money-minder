@@ -3,9 +3,10 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 
-import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
+import { SubmitBttnComponent } from "@app/core";
 import type { AccountType } from "@app/models";
-import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
+import { AlertService } from "@app/services/alert.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
 import {
   AccountsStore,
   CashFlowStore,
@@ -32,14 +33,7 @@ interface TransferForm {
 
 @Component({
   selector: "app-transfers",
-  imports: [
-    ReactiveFormsModule,
-    SubmitBttnComponent,
-    CurrencyPipe,
-    DatePipe,
-    RouterLink,
-    NotLoggedComponent,
-  ],
+  imports: [ReactiveFormsModule, SubmitBttnComponent, CurrencyPipe, DatePipe, RouterLink],
   templateUrl: "./transfers.component.html",
 })
 export default class TransfersComponent {
@@ -56,7 +50,6 @@ export default class TransfersComponent {
   readonly page = this.store.page;
   readonly totalPages = this.store.totalPages;
   readonly loading = signal(false);
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly accounts = computed(() =>
     this.accountsStore.accounts().filter((account) => account.isActive),
@@ -197,7 +190,7 @@ export default class TransfersComponent {
   private async refreshData(): Promise<void> {
     const results = await Promise.allSettled([
       this.store.refresh(),
-      this.accountsStore.refresh(),
+      this.accountsStore.updateAccounts(),
       this.creditCardsStore.refresh(),
       this.transactionsStore.refresh(),
       this.financialSummaryStore.updateFinancialSummary(),

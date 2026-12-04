@@ -1,20 +1,19 @@
 import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 
-import { NotLoggedComponent, ThemeToggleComponent } from "@app/core";
+import { ThemeToggleComponent } from "@app/core/theme-toggle";
 import type { Category, CategoryType } from "@app/models";
-import { AlertService, AuthCacheService } from "@app/services";
+import { AlertService } from "@app/services/alert.service";
 import { TransactionCategoriesStore } from "@app/store";
 
 @Component({
   selector: "app-settings",
   templateUrl: "./settings.component.html",
-  imports: [ReactiveFormsModule, ThemeToggleComponent, NotLoggedComponent],
+  imports: [ReactiveFormsModule, ThemeToggleComponent],
 })
 export default class SettingsComponent {
   readonly store = inject(TransactionCategoriesStore);
   readonly alertService = inject(AlertService);
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly activeType = signal<CategoryType>("expense");
   readonly editingCategory = signal<Category | null>(null);
