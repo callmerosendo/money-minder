@@ -1,29 +1,20 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  HostListener,
-  computed,
-  inject,
-  signal,
-} from "@angular/core";
+import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 
-import { ThemeToggleComponent } from "@app/core";
+import { NotLoggedComponent, ThemeToggleComponent } from "@app/core";
 import type { Category, CategoryType } from "@app/models";
-import { AlertService } from "@app/services";
+import { AlertService, AuthCacheService } from "@app/services";
 import { TransactionCategoriesStore } from "@app/store";
 
 @Component({
   selector: "app-settings",
   templateUrl: "./settings.component.html",
-  imports: [ReactiveFormsModule, ThemeToggleComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, ThemeToggleComponent, NotLoggedComponent],
 })
 export default class SettingsComponent {
-  private readonly title = inject(Title);
   readonly store = inject(TransactionCategoriesStore);
   readonly alertService = inject(AlertService);
+  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly activeType = signal<CategoryType>("expense");
   readonly editingCategory = signal<Category | null>(null);
@@ -48,10 +39,6 @@ export default class SettingsComponent {
   readonly activeTypeLabel = computed(() =>
     this.activeType() === "expense" ? "gastos" : "ingresos",
   );
-
-  constructor() {
-    this.title.setTitle("Ajustes | Money Minder");
-  }
 
   setActiveType(type: CategoryType): void {
     if (this.activeType() === type) return;

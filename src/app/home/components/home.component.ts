@@ -1,5 +1,4 @@
-import { Component, type OnInit, inject } from "@angular/core";
-import { Title } from "@angular/platform-browser";
+import { Component } from "@angular/core";
 import { LoginBttnComponent, NavigationBttnComponent } from "@app/core";
 import content from "../content.json";
 
@@ -8,17 +7,8 @@ import content from "../content.json";
   templateUrl: "./home.component.html",
   imports: [LoginBttnComponent, NavigationBttnComponent],
 })
-export class HomeComponent implements OnInit {
-  private titleService;
+export class HomeComponent {
   sections = content.sections;
   services = content.services;
   termsConds = content.termsConds;
-
-  constructor() {
-    this.titleService = inject(Title);
-  }
-
-  ngOnInit() {
-    this.titleService.setTitle("Money Minder");
-  }
 }

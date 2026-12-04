@@ -67,26 +67,26 @@
         @for (saving of savings(); track saving.id) {
           <app-savings-card [saving]="saving">
             <div class="mt-3 flex gap-3">
-              <button type="button" (click)="openEditModal(saving)" class="btn btn--quiet">
+              <button type="button" (click)="openModal('edit', saving)" class="btn btn--quiet">
                 Editar
               </button>
-              <button type="button" (click)="openDeleteModal(saving)" class="btn btn--quiet">
+              <button type="button" (click)="openModal('delete', saving)" class="btn btn--quiet">
                 Eliminar
               </button>
             </div>
           </app-savings-card>
         }
-        @if (isModalEditOpen()) {
+        @if (modal()?.kind === "edit") {
           <app-goal-modal-edit
-            [goal]="selectedSaving!"
-            (closeModal)="closeEditModal()"
+            [goal]="modal()?.saving!"
+            (closeModal)="closeModal()"
             (save)="editSaving($event)"
           />
         }
-        @if (isModalDeleteOpen()) {
+        @if (modal()?.kind === "delete") {
           <app-goal-modal-delete
-            [saving]="selectedSaving!"
-            (closeModal)="closeDeleteModal()"
+            [saving]="modal()?.saving!"
+            (closeModal)="closeModal()"
             (delete)="deleteSaving($event)"
           />
         }

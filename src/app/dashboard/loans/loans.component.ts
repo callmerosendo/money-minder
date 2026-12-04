@@ -1,8 +1,7 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, type Signal, computed, inject } from "@angular/core";
 import { type FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
-import { SubmitBttnComponent } from "@app/core";
+import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
 import type { LoanDirection, LoanPaymentHistoryItem, UpdateLoanPaymentPayload } from "@app/models";
 import {
   AlertService,
@@ -10,16 +9,16 @@ import {
   LoansStateService,
   PaymentStateService,
   FormSubmitService,
+  AuthCacheService,
 } from "@app/services";
 
 @Component({
   selector: "app-loans",
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, SubmitBttnComponent],
+  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, SubmitBttnComponent, NotLoggedComponent],
   templateUrl: "./loans.component.html",
   providers: [LoansFormService, LoansStateService, PaymentStateService],
 })
 export default class LoansComponent {
-  private readonly titleService = inject(Title);
   private readonly loansForm = inject(LoansFormService);
   private readonly loansState = inject(LoansStateService);
   private readonly paymentState = inject(PaymentStateService);
@@ -28,14 +27,11 @@ export default class LoansComponent {
 
   readonly loans = this.loansState.loans;
   readonly editingPaymentId = this.paymentState.editingPaymentId;
+  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly addLoanForm: Signal<FormGroup> = computed(() => this.loansForm.createLoanForm());
   readonly editPaymentForm: Signal<FormGroup> = computed(() => this.loansForm.createEditForm());
   readonly addPaymentForm: Signal<FormGroup> = computed(() => this.loansForm.createPaymentForm());
-
-  constructor() {
-    this.titleService.setTitle("Loans | Money Minder");
-  }
 
   directionLabel(direction: LoanDirection): string {
     return direction === "lent" ? "Prestado a alguien" : "Dinero prestado a mí";

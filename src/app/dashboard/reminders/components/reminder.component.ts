@@ -1,6 +1,5 @@
-import { Component, type OnInit, inject, signal } from "@angular/core";
+import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
 import type {
   CreateReminderPayload,
@@ -26,12 +25,10 @@ import { RemindersCardComponent } from "@app/dashboard/common/reminders-card/rem
     RemindersCardComponent,
   ],
 })
-export default class RemindersComponent implements OnInit {
-  private readonly title;
-  private readonly formSubmit;
-  private readonly authCache;
+export default class RemindersComponent {
+  private readonly formSubmit = inject(FormSubmitService);
   readonly store = inject(RemindersStore);
-  isLogged;
+  readonly isLogged = inject(AuthCacheService).isLoggedIn;
   selectedReminder: Reminder | null = null;
   isReminderEditOpen = signal<boolean>(false);
   isReminderDeleteOpen = signal<boolean>(false);
@@ -44,17 +41,6 @@ export default class RemindersComponent implements OnInit {
     dueAt: "",
     recurrence: "none",
   };
-
-  constructor() {
-    this.title = inject(Title);
-    this.formSubmit = inject(FormSubmitService);
-    this.authCache = inject(AuthCacheService);
-    this.isLogged = this.authCache.isLoggedIn;
-  }
-
-  ngOnInit(): void {
-    this.title.setTitle("Reminders | Money Minder");
-  }
 
   onNewReminderSubmit() {
     this.formSubmit.reminderSubmit(this.formReminder).subscribe({

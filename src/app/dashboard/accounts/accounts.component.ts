@@ -1,7 +1,6 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 import { RouterLink } from "@angular/router";
 
 import { SubmitBttnComponent } from "@app/core";
@@ -24,7 +23,6 @@ interface AccountForm {
 })
 export default class AccountsComponent {
   private readonly formSubmit = inject(FormSubmitService);
-  private readonly title = inject(Title);
   readonly store = inject(AccountsStore);
   readonly alertService = inject(AlertService);
 
@@ -41,10 +39,6 @@ export default class AccountsComponent {
   ];
 
   readonly formData = this.buildForm();
-
-  constructor() {
-    this.title.setTitle("Cuentas | Money Minder");
-  }
 
   private buildForm() {
     return new FormGroup<AccountForm>({

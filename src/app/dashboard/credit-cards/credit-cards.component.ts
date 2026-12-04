@@ -1,10 +1,9 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
-import { SubmitBttnComponent } from "@app/core";
+import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
 import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
+import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
 import { CreditCardsStore } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
 import { ModalDeleteCcComponent } from "./modal-delete-cc";
@@ -25,14 +24,15 @@ interface TemplateFormCC {
     DatePipe,
     CurrencyPipe,
     ModalDeleteCcComponent,
+    NotLoggedComponent,
   ],
   templateUrl: "./credit-cards.component.html",
 })
 export default class CreditCardsComponent {
   private readonly formSubmit = inject(FormSubmitService);
-  private readonly title = inject(Title);
   readonly store = inject(CreditCardsStore);
   readonly alertService = inject(AlertService);
+  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly creditCards = this.store.creditCards;
   readonly purchases = this.store.purchases;
@@ -63,10 +63,6 @@ export default class CreditCardsComponent {
       validators: [Validators.required, Validators.min(1)],
     }),
   });
-
-  constructor() {
-    this.title.setTitle("Tarjetas de crédito | Money Minder");
-  }
 
   toggleCardExpansion(cardId: string): void {
     this.expandedCard.update((expanded) => (expanded === cardId ? null : cardId));

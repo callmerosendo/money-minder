@@ -1,12 +1,11 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 import { RouterLink } from "@angular/router";
 
-import { SubmitBttnComponent } from "@app/core";
+import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
 import type { AccountType } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
+import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
 import {
   AccountsStore,
   CashFlowStore,
@@ -33,12 +32,18 @@ interface TransferForm {
 
 @Component({
   selector: "app-transfers",
-  imports: [ReactiveFormsModule, SubmitBttnComponent, CurrencyPipe, DatePipe, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    SubmitBttnComponent,
+    CurrencyPipe,
+    DatePipe,
+    RouterLink,
+    NotLoggedComponent,
+  ],
   templateUrl: "./transfers.component.html",
 })
 export default class TransfersComponent {
   private readonly formSubmit = inject(FormSubmitService);
-  private readonly title = inject(Title);
   private readonly accountsStore = inject(AccountsStore);
   private readonly creditCardsStore = inject(CreditCardsStore);
   private readonly transactionsStore = inject(TransactionsStore);
@@ -51,6 +56,7 @@ export default class TransfersComponent {
   readonly page = this.store.page;
   readonly totalPages = this.store.totalPages;
   readonly loading = signal(false);
+  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly accounts = computed(() =>
     this.accountsStore.accounts().filter((account) => account.isActive),
@@ -64,10 +70,6 @@ export default class TransfersComponent {
   readonly destinationAccounts = computed(() => this.accounts());
 
   readonly formData = this.buildForm();
-
-  constructor() {
-    this.title.setTitle("Transferencias | Money Minder");
-  }
 
   private buildForm() {
     return new FormGroup<TransferForm>({

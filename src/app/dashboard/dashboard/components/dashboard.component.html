@@ -8,7 +8,7 @@
   </header>
 
   <div class="mt-10 flex flex-col gap-6">
-    @if (isAuth()) {
+    @if (isLogged()) {
       <div class="flex flex-wrap gap-6 *:min-w-0 *:empty:hidden not-has-[>:not(:empty)]:hidden">
         <app-financial-summary class="flex-[1_1_18rem]" />
         <app-recent-transactions class="flex-[2_1_26rem]" />

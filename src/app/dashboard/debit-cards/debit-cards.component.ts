@@ -1,11 +1,10 @@
 import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 import { RouterLink } from "@angular/router";
 
-import { SubmitBttnComponent } from "@app/core";
+import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
 import type { DebitCard } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
+import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
 import { AccountsStore, DebitCardsStore } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
 
@@ -17,15 +16,15 @@ interface DebitCardForm {
 
 @Component({
   selector: "app-debit-cards",
-  imports: [ReactiveFormsModule, SubmitBttnComponent, RouterLink],
+  imports: [ReactiveFormsModule, SubmitBttnComponent, RouterLink, NotLoggedComponent],
   templateUrl: "./debit-cards.component.html",
 })
 export default class DebitCardsComponent {
   private readonly formSubmit = inject(FormSubmitService);
-  private readonly title = inject(Title);
   private readonly accountsStore = inject(AccountsStore);
   readonly store = inject(DebitCardsStore);
   readonly alertService = inject(AlertService);
+  readonly isLogged = inject(AuthCacheService).isLoggedIn;
 
   readonly debitCards = this.store.debitCards;
   readonly deleteTarget = signal<DebitCard | null>(null);
@@ -36,10 +35,6 @@ export default class DebitCardsComponent {
   );
 
   readonly formData = this.buildForm();
-
-  constructor() {
-    this.title.setTitle("Tarjetas de débito | Money Minder");
-  }
 
   private buildForm() {
     return new FormGroup<DebitCardForm>({

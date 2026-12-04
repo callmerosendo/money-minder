@@ -1,208 +1,212 @@
-<main class="container max-w-3xl py-10">
-  <header class="border-b border-rule pb-6">
-    <h1 class="text-4xl">Tarjetas de crédito</h1>
-    <p class="lead mt-3 max-w-[48ch] text-ink-2">
-      Registra tus tarjetas y controla su límite, su fecha de corte y su fecha de pago.
-    </p>
-  </header>
+@if (isLogged()) {
+  <main class="container max-w-3xl py-10">
+    <header class="border-b border-rule pb-6">
+      <h1 class="text-4xl">Tarjetas de crédito</h1>
+      <p class="lead mt-3 max-w-[48ch] text-ink-2">
+        Registra tus tarjetas y controla su límite, su fecha de corte y su fecha de pago.
+      </p>
+    </header>
 
-  <section class="mt-8" aria-labelledby="add-card-heading">
-    <div class="well p-6">
-      <h2 id="add-card-heading" class="text-xl">Añadir tarjeta</h2>
-      <form
-        [formGroup]="formData"
-        (submit)="onSubmit()"
-        class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2"
-      >
-        <div class="sm:col-span-2">
-          <label for="cardName" class="label mb-1 block">Nombre de la tarjeta</label>
-          <input
-            id="cardName"
-            formControlName="name"
-            type="text"
-            placeholder="Tarjeta BAC Walmart"
-            required
-            class="w-full"
-          />
-        </div>
-        <div>
-          <label for="cardLast4" class="label mb-1 block">Últimos 4 dígitos (opcional)</label>
-          <input
-            id="cardLast4"
-            formControlName="last4"
-            type="text"
-            inputmode="numeric"
-            maxlength="4"
-            placeholder="1234"
-            class="w-full"
-          />
-        </div>
-        <div>
-          <label for="creditLimit" class="label mb-1 block">Límite de crédito (USD)</label>
-          <input
-            id="creditLimit"
-            formControlName="creditLimit"
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="5000"
-            required
-            class="w-full"
-          />
-        </div>
-        <div>
-          <label for="statementDay" class="label mb-1 block">Día de corte</label>
-          <select required formControlName="statementDay" id="statementDay" class="w-full">
-            <option [value]="0" disabled>Seleccionar día</option>
-            @for (day of days; track $index) {
-              <option [value]="day">{{ day }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label for="dueDay" class="label mb-1 block">Día de pago</label>
-          <select required formControlName="dueDay" id="dueDay" class="w-full">
-            <option [value]="0" disabled>Seleccionar día</option>
-            @for (day of days; track $index) {
-              <option [value]="day">{{ day }}</option>
-            }
-          </select>
-        </div>
-        <div class="sm:col-span-2">
-          <app-submit-bttn [text]="'Agregar tarjeta'" />
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <section class="mt-10 space-y-6" aria-label="Tarjetas registradas">
-    @for (card of creditCards(); track card.id) {
-      @let purchase = getPurchasesForCard(card.id);
-
-      <article class="sheet">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule p-5">
+    <section class="mt-8" aria-labelledby="add-card-heading">
+      <div class="well p-6">
+        <h2 id="add-card-heading" class="text-xl">Añadir tarjeta</h2>
+        <form
+          [formGroup]="formData"
+          (submit)="onSubmit()"
+          class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2"
+        >
+          <div class="sm:col-span-2">
+            <label for="cardName" class="label mb-1 block">Nombre de la tarjeta</label>
+            <input
+              id="cardName"
+              formControlName="name"
+              type="text"
+              placeholder="Tarjeta BAC Walmart"
+              required
+              class="w-full"
+            />
+          </div>
           <div>
-            <h2 class="text-xl">
-              {{ card.name }}
-              @if (card.last4) {
-                <span class="num text-muted"> ···· {{ card.last4 }}</span>
+            <label for="cardLast4" class="label mb-1 block">Últimos 4 dígitos (opcional)</label>
+            <input
+              id="cardLast4"
+              formControlName="last4"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="1234"
+              class="w-full"
+            />
+          </div>
+          <div>
+            <label for="creditLimit" class="label mb-1 block">Límite de crédito (USD)</label>
+            <input
+              id="creditLimit"
+              formControlName="creditLimit"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="5000"
+              required
+              class="w-full"
+            />
+          </div>
+          <div>
+            <label for="statementDay" class="label mb-1 block">Día de corte</label>
+            <select required formControlName="statementDay" id="statementDay" class="w-full">
+              <option [value]="0" disabled>Seleccionar día</option>
+              @for (day of days; track $index) {
+                <option [value]="day">{{ day }}</option>
               }
-            </h2>
-            <p class="label mt-1">
-              Corte {{ card.statementDay }} · Pago {{ card.dueDay }} · Límite
-              {{ card.creditLimit | currency: "USD" : "symbol" }}
-            </p>
+            </select>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" (click)="openModalDelete(card)" class="btn btn--danger">
-              Eliminar
-              <span class="visually-hidden">{{ card.name }}</span>
-            </button>
-            <button
-              type="button"
-              class="btn btn--quiet"
-              (click)="toggleCardExpansion(card.id)"
-              [attr.aria-expanded]="expandedCard() === card.id"
-              [attr.aria-controls]="'card-body-' + card.id"
-            >
-              <span class="visually-hidden">Ver detalle de {{ card.name }}</span>
-              <svg
-                class="size-4 transition-transform duration-200"
-                [class.rotate-180]="expandedCard() === card.id"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                  clip-rule="evenodd"
-                ></path>
-              </svg>
-            </button>
+          <div>
+            <label for="dueDay" class="label mb-1 block">Día de pago</label>
+            <select required formControlName="dueDay" id="dueDay" class="w-full">
+              <option [value]="0" disabled>Seleccionar día</option>
+              @for (day of days; track $index) {
+                <option [value]="day">{{ day }}</option>
+              }
+            </select>
           </div>
-        </div>
+          <div class="sm:col-span-2">
+            <app-submit-bttn [text]="'Agregar tarjeta'" />
+          </div>
+        </form>
+      </div>
+    </section>
 
-        @if (purchase) {
-          <p class="border-b border-rule px-5 py-4 text-sm text-ink-2">
-            Período de facturación:
-            <span class="num">
-              {{ purchase.startDate | date: "d/MM/y" }} – {{ purchase.endDate | date: "d/MM/y" }}
-            </span>
-          </p>
-        }
+    <section class="mt-10 space-y-6" aria-label="Tarjetas registradas">
+      @for (card of creditCards(); track card.id) {
+        @let purchase = getPurchasesForCard(card.id);
 
-        @if (expandedCard() === card.id) {
-          <div [id]="'card-body-' + card.id" class="grid grid-cols-1 gap-6 p-5 md:grid-cols-2">
-            <div class="overflow-x-auto">
-              <table class="min-w-full">
-                <caption class="sr-only">
-                  Transacciones de
-                  {{ card.name }}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" class="py-2 text-left">Monto</th>
-                    <th scope="col" class="py-2 text-left">Descripción</th>
-                    <th scope="col" class="py-2 text-left">Fecha</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (transaction of getTransactionsForCard(card.id); track transaction.id) {
-                    <tr>
-                      <td class="num py-2 whitespace-nowrap">
-                        {{ transaction.amount | currency }}
-                      </td>
-                      <td class="py-2">{{ transaction.description }}</td>
-                      <td class="num py-2 whitespace-nowrap">
-                        {{ transaction.occurredAt | date: "d/MM/y" }}
-                      </td>
-                    </tr>
-                  } @empty {
-                    <tr>
-                      <td class="py-2 text-center" colspan="3">
-                        No hay transacciones para esta tarjeta
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-
-            <div class="well p-4">
-              <h3 class="text-lg">Resumen</h3>
-              <dl class="mt-2 space-y-2 text-sm">
-                <div class="flex items-baseline justify-between gap-3">
-                  <dt class="text-muted">Gastado en el período</dt>
-                  <dd class="num stat-figure text-xl">
-                    {{ purchase?.totalSpent ?? "0.00" | currency }}
-                  </dd>
-                </div>
-                <div class="flex items-baseline justify-between gap-3">
-                  <dt class="text-muted">Crédito disponible</dt>
-                  <dd class="num">{{ purchase?.availableCredit ?? "0.00" | currency }}</dd>
-                </div>
-              </dl>
-              <p class="label mt-3">
-                Fecha de pago: {{ card.dueDay }}/{{ currentMonth }}/{{ currentYear }}
+        <article class="sheet">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule p-5">
+            <div>
+              <h2 class="text-xl">
+                {{ card.name }}
+                @if (card.last4) {
+                  <span class="num text-muted"> ···· {{ card.last4 }}</span>
+                }
+              </h2>
+              <p class="label mt-1">
+                Corte {{ card.statementDay }} · Pago {{ card.dueDay }} · Límite
+                {{ card.creditLimit | currency: "USD" : "symbol" }}
               </p>
             </div>
+            <div class="flex items-center gap-2">
+              <button type="button" (click)="openModalDelete(card)" class="btn btn--danger">
+                Eliminar
+                <span class="visually-hidden">{{ card.name }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn--quiet"
+                (click)="toggleCardExpansion(card.id)"
+                [attr.aria-expanded]="expandedCard() === card.id"
+                [attr.aria-controls]="'card-body-' + card.id"
+              >
+                <span class="visually-hidden">Ver detalle de {{ card.name }}</span>
+                <svg
+                  class="size-4 transition-transform duration-200"
+                  [class.rotate-180]="expandedCard() === card.id"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+              </button>
+            </div>
           </div>
-        }
-      </article>
-    } @empty {
-      <p class="text-ink-2">
-        Todavía no hay tarjetas de crédito registradas. Agrega la primera para controlar su límite y
-        sus fechas de corte y pago.
-      </p>
-    }
-  </section>
 
-  @if (modalDelete()) {
-    <app-modal-delete-cc
-      [creditCard]="selectedCard()!"
-      (close)="closeModalDelete()"
-      (delete)="deleteCard($event)"
-    />
-  }
-</main>
+          @if (purchase) {
+            <p class="border-b border-rule px-5 py-4 text-sm text-ink-2">
+              Período de facturación:
+              <span class="num">
+                {{ purchase.startDate | date: "d/MM/y" }} – {{ purchase.endDate | date: "d/MM/y" }}
+              </span>
+            </p>
+          }
+
+          @if (expandedCard() === card.id) {
+            <div [id]="'card-body-' + card.id" class="grid grid-cols-1 gap-6 p-5 md:grid-cols-2">
+              <div class="overflow-x-auto">
+                <table class="min-w-full">
+                  <caption class="sr-only">
+                    Transacciones de
+                    {{ card.name }}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="py-2 text-left">Monto</th>
+                      <th scope="col" class="py-2 text-left">Descripción</th>
+                      <th scope="col" class="py-2 text-left">Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (transaction of getTransactionsForCard(card.id); track transaction.id) {
+                      <tr>
+                        <td class="num py-2 whitespace-nowrap">
+                          {{ transaction.amount | currency }}
+                        </td>
+                        <td class="py-2">{{ transaction.description }}</td>
+                        <td class="num py-2 whitespace-nowrap">
+                          {{ transaction.occurredAt | date: "d/MM/y" }}
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td class="py-2 text-center" colspan="3">
+                          No hay transacciones para esta tarjeta
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="well p-4">
+                <h3 class="text-lg">Resumen</h3>
+                <dl class="mt-2 space-y-2 text-sm">
+                  <div class="flex items-baseline justify-between gap-3">
+                    <dt class="text-muted">Gastado en el período</dt>
+                    <dd class="num stat-figure text-xl">
+                      {{ purchase?.totalSpent ?? "0.00" | currency }}
+                    </dd>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <dt class="text-muted">Crédito disponible</dt>
+                    <dd class="num">{{ purchase?.availableCredit ?? "0.00" | currency }}</dd>
+                  </div>
+                </dl>
+                <p class="label mt-3">
+                  Fecha de pago: {{ card.dueDay }}/{{ currentMonth }}/{{ currentYear }}
+                </p>
+              </div>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="text-ink-2">
+          Todavía no hay tarjetas de crédito registradas. Agrega la primera para controlar su límite
+          y sus fechas de corte y pago.
+        </p>
+      }
+    </section>
+
+    @if (modalDelete()) {
+      <app-modal-delete-cc
+        [creditCard]="selectedCard()!"
+        (close)="closeModalDelete()"
+        (delete)="deleteCard($event)"
+      />
+    }
+  </main>
+} @else {
+  <app-not-logged />
+}

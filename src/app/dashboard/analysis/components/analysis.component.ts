@@ -1,7 +1,6 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { Title } from "@angular/platform-browser";
 
 import { ChartComponent, toCategoryPieSpec } from "@app/charts";
 import { NotLoggedComponent } from "@app/core";
@@ -57,10 +56,6 @@ export default class AnalysisComponent {
     const s = this.summary();
     return s ? subtractMoney(s.summary.income, s.summary.expenses) : "0.00";
   });
-
-  constructor() {
-    inject(Title).setTitle("Analysis | Money Minder");
-  }
 
   onMonthChange(event: Event) {
     this.month.set((event.target as HTMLInputElement).value);
