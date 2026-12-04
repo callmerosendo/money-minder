@@ -11,6 +11,7 @@ export const routes: Routes = [
       { path: "", pathMatch: "full", component: HomeComponent },
       {
         path: "login",
+        title: "Inicio de Sesión",
         loadComponent: () => import("./login/components/login.component"),
       },
     ],
