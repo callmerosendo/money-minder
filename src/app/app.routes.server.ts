@@ -1,10 +1,9 @@
 import { RenderMode, type ServerRoute } from "@angular/ssr";
 
 /**
- * Dashboard routes are authenticated and read the session cookie, which the
- * server never has. Rendering them on the server only produces empty widgets
- * and unauthenticated API calls (401s in the build/server log), so they are
- * rendered on the client instead.
+ * Dashboard routes are authenticated and read the session cookie, which the server never has.
+ * Rendering them on the server only produces empty widgets and unauthenticated API calls (401s in
+ * the build/server log), so they are rendered on the client instead.
  */
 const clientRoutes = [
   "dashboard",

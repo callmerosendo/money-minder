@@ -1,9 +1,9 @@
 import type { Money } from "../models/api.model";
 
 /**
- * Money is exchanged with the API as a decimal string with two decimals
- * (`"1250.00"`). These helpers keep arithmetic in integer cents so the UI
- * never has to use floating point for ledger values.
+ * Money is exchanged with the API as a decimal string with two decimals (`"1250.00"`). These
+ * helpers keep arithmetic in integer cents so the UI never has to use floating point for ledger
+ * values.
  */
 export const ZERO_MONEY: Money = "0.00";
 
@@ -54,25 +54,20 @@ export const isNegativeMoney = (value: string | number | null | undefined): bool
   toCents(value) < 0n;
 
 /**
- * Converts a money string to a number for display-only consumers such as
- * charts. Never feed the result back into ledger math or writes.
+ * Converts a money string to a number for display-only consumers such as charts. Never feed the
+ * result back into ledger math or writes.
  */
 export const moneyToNumber = (value: string | number | null | undefined): number =>
   Number(toMoney(value));
 
-/**
- * A transaction amount must be greater than zero and have at most two decimals.
- */
+/** A transaction amount must be greater than zero and have at most two decimals. */
 export const isValidPositiveMoney = (value: string | number | null | undefined): boolean => {
   const raw = typeof value === "number" ? value.toString() : (value ?? "").trim();
   if (!/^\d+(\.\d{1,2})?$/.test(raw)) return false;
   return toCents(raw) > 0n;
 };
 
-/**
- * An opening balance may be zero, but it must not be negative and must have at
- * most two decimals.
- */
+/** An opening balance may be zero, but it must not be negative and must have at most two decimals. */
 export const isValidNonNegativeMoney = (value: string | number | null | undefined): boolean => {
   const raw = typeof value === "number" ? value.toString() : (value ?? "").trim();
   return /^\d+(\.\d{1,2})?$/.test(raw);

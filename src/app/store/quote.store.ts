@@ -1,5 +1,4 @@
 import { computed, inject, InjectionToken } from "@angular/core";
-import type { DailyPhraseResponse } from "@app/models/API_RESPONSES.model";
 import { ApiCallsService } from "@app/services/api-calls.service";
 import { isBrowserPlatform } from "@app/utils/platform";
 import {
@@ -11,6 +10,8 @@ import {
   withState,
 } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
+
+import type { DailyPhraseResponse } from "@app/models/API_RESPONSES.model";
 
 type QuoteState = { quote: DailyPhraseResponse | null; loading: boolean; error: boolean };
 

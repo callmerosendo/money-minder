@@ -2,8 +2,9 @@ import { isPlatformBrowser } from "@angular/common";
 import { HttpClient, type HttpResponse } from "@angular/common/http";
 import { Injectable, PLATFORM_ID, computed, inject, signal } from "@angular/core";
 import { AUTH_BASE_URL, type OAuthProvider, authCallbackUrl } from "@app/constants/api";
-import type { ApiSession } from "@app/models";
 import { firstValueFrom } from "rxjs";
+
+import type { ApiSession } from "@app/models";
 
 export interface User {
   id: string;
@@ -41,10 +42,9 @@ const toUser = (session: ApiSession | null): User | null => {
 /**
  * Owns the Better Auth session for the application.
  *
- * The session lives in a cookie managed by the backend (sent with
- * `withCredentials: true`). A bearer token is also stored when the API
- * exposes one through the `set-auth-token` header, so the same session can be
- * replayed from environments where third-party cookies are unavailable.
+ * The session lives in a cookie managed by the backend (sent with `withCredentials: true`). A
+ * bearer token is also stored when the API exposes one through the `set-auth-token` header, so the
+ * same session can be replayed from environments where third-party cookies are unavailable.
  */
 @Injectable({
   providedIn: "root",
@@ -70,9 +70,7 @@ export class AuthCacheService {
     }
   }
 
-  /**
-   * Resolves the current session once and caches the result.
-   */
+  /** Resolves the current session once and caches the result. */
   ensureSession(force = false): Promise<User | null> {
     if (!isPlatformBrowser(this.platformId)) {
       this.loadingSession.set(false);
@@ -134,19 +132,16 @@ export class AuthCacheService {
   }
 
   /**
-   * Starts the OAuth flow by navigating to the backend endpoint, which in turn
-   * redirects to the provider. A full navigation is used instead of an XHR so
-   * the provider's redirect chain and the session cookie are handled by the
-   * browser.
+   * Starts the OAuth flow by navigating to the backend endpoint, which in turn redirects to the
+   * provider. A full navigation is used instead of an XHR so the provider's redirect chain and the
+   * session cookie are handled by the browser.
    */
   login(provider: OAuthProvider): void {
     const callbackURL = encodeURIComponent(authCallbackUrl());
     window.location.assign(`${AUTH_BASE_URL}/${provider}?callbackURL=${callbackURL}`);
   }
 
-  /**
-   * Ends the session on the backend and clears the local cache.
-   */
+  /** Ends the session on the backend and clears the local cache. */
   async logout(): Promise<void> {
     try {
       await firstValueFrom(this.http.post(`${AUTH_BASE_URL}/sign-out`, {}));
@@ -167,9 +162,7 @@ export class AuthCacheService {
     }
   }
 
-  /**
-   * Clears the local session cache.
-   */
+  /** Clears the local session cache. */
   clearUser(): void {
     this.clearToken();
     this.currentUser.set(null);

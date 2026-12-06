@@ -1,5 +1,4 @@
 import { Component, computed, inject } from "@angular/core";
-
 import { ChartComponent, toCategoryPieSpec } from "@app/charts";
 import { CategoriesStore } from "@app/store";
 

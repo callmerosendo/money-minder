@@ -1,3 +1,5 @@
+import { ZERO_MONEY, addMoney } from "../utils";
+
 import type {
   PaginatedResponse,
   SpecialsCategoryItem,
@@ -6,7 +8,6 @@ import type {
   Transfer,
   TransferTransaction,
 } from "../models";
-import { ZERO_MONEY, addMoney } from "../utils";
 
 const toDate = (value: string | null | undefined): string => {
   if (!value) return "";
@@ -16,8 +17,8 @@ const toDate = (value: string | null | undefined): string => {
 /**
  * Converts the yearly categories response into the pie chart model.
  *
- * The dashboard shows spending by category, so expenses are used. When a user
- * only has income for the year, incomes are shown instead of an empty chart.
+ * The dashboard shows spending by category, so expenses are used. When a user only has income for
+ * the year, incomes are shown instead of an empty chart.
  */
 export const yearlyCategoriesAdapter = (
   data: SpecialsYearlyCategoriesResponse,
@@ -26,9 +27,8 @@ export const yearlyCategoriesAdapter = (
 };
 
 /**
- * Groups income transactions into the per-category breakdown the pie chart
- * consumes. Mirrors what the server does for `GET /reports/expenses-by-category`,
- * which only covers expenses.
+ * Groups income transactions into the per-category breakdown the pie chart consumes. Mirrors what
+ * the server does for `GET /reports/expenses-by-category`, which only covers expenses.
  */
 export const categoryTotalsAdapter = (transactions: Transaction[]): SpecialsCategoryItem[] => {
   const totals = new Map<string, SpecialsCategoryItem>();
@@ -49,9 +49,7 @@ export const categoryTotalsAdapter = (transactions: Transaction[]): SpecialsCate
   return [...totals.values()];
 };
 
-/**
- * Flattens a transfer transaction into the row model used by the table.
- */
+/** Flattens a transfer transaction into the row model used by the table. */
 export const transferAdapter = (data: TransferTransaction): Transfer => {
   const fromAccountId = data.transfer?.fromAccountId ?? "";
   const toAccountId = data.transfer?.toAccountId ?? "";

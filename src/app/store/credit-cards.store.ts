@@ -1,9 +1,10 @@
 import { inject, InjectionToken } from "@angular/core";
-import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
 import { ApiCallsService } from "@app/services";
 import { isBrowserPlatform } from "@app/utils";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
+
+import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
 
 type CreditCardsState = {
   creditCards: CreditCardAccount[];
@@ -38,9 +39,7 @@ export const CreditCardsStore = signalStore(
       patchState(store, { creditCards });
     },
 
-    /**
-     * Reloads cards, purchases, and card transactions after a ledger mutation.
-     */
+    /** Reloads cards, purchases, and card transactions after a ledger mutation. */
     async refresh(): Promise<void> {
       const [creditCards, purchases, cardTransactions] = await Promise.all([
         firstValueFrom(apiCallsService.getCreditCards()),

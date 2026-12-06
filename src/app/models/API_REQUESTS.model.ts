@@ -1,11 +1,10 @@
 /**
- * Money Minder API — Frontend TypeScript Request & Form Interfaces
- * Based on docs/BACKEND_API.md, NestJS controllers, and DTO validators.
+ * Money Minder API — Frontend TypeScript Request & Form Interfaces Based on docs/BACKEND_API.md,
+ * NestJS controllers, and DTO validators.
  *
- * NOTE: The backend runs a global ValidationPipe configured with:
- *   { transform: true, whitelist: true, forbidNonWhitelisted: true }
- * This means any extraneous properties not declared in these payloads will cause
- * a 400 Bad Request error. Only send the fields defined in these interfaces.
+ * NOTE: The backend runs a global ValidationPipe configured with: { transform: true, whitelist:
+ * true, forbidNonWhitelisted: true } This means any extraneous properties not declared in these
+ * payloads will cause a 400 Bad Request error. Only send the fields defined in these interfaces.
  */
 
 import type {
@@ -40,9 +39,8 @@ export type {
 // ============================================================================
 
 /**
- * Money values sent in request bodies.
- * The backend prefers a decimal string with two decimals (e.g. "1250.00"),
- * but accepts numbers which get transformed to strings before validation.
+ * Money values sent in request bodies. The backend prefers a decimal string with two decimals (e.g.
+ * "1250.00"), but accepts numbers which get transformed to strings before validation.
  */
 export type MoneyInput = string | number;
 
@@ -56,8 +54,8 @@ export type SortOrder = "asc" | "desc";
 export type NonTransferTransactionType = "income" | "expense" | "adjustment";
 
 /**
- * Common pagination query parameters.
- * Extends endpoints listing transactions, transfers, debit cards, and account history.
+ * Common pagination query parameters. Extends endpoints listing transactions, transfers, debit
+ * cards, and account history.
  */
 export interface PaginationQuery {
   /** Page number, 1-based. Defaults to 1. */
@@ -70,10 +68,7 @@ export interface PaginationQuery {
 // 1. AUTH & USER PROFILES
 // ============================================================================
 
-/**
- * PATCH /api/v1/users/me
- * Form payload for updating the current user's profile.
- */
+/** PATCH /api/v1/users/me Form payload for updating the current user's profile. */
 export interface UpdateUserPayload {
   /** User's display name */
   name?: string;
@@ -81,9 +76,7 @@ export interface UpdateUserPayload {
   avatarUrl?: string;
 }
 
-/**
- * POST /api/v1/users (Internal / Admin / Service use)
- */
+/** POST /api/v1/users (Internal / Admin / Service use) */
 export interface CreateUserPayload {
   email: string;
   name: string;
@@ -91,28 +84,21 @@ export interface CreateUserPayload {
 }
 
 /**
- * GET /api/v1/auth/google
- * GET /api/v1/auth/github
- * Query parameters for initiating social OAuth login.
+ * GET /api/v1/auth/google GET /api/v1/auth/github Query parameters for initiating social OAuth
+ * login.
  */
 export interface StartOAuthQuery {
   /** URL to redirect the browser to after authentication (must be a trusted origin) */
   callbackURL?: string;
 }
 
-/**
- * POST /api/v1/auth/sign-in/email (Better Auth)
- * Form payload for email/password sign-in.
- */
+/** POST /api/v1/auth/sign-in/email (Better Auth) Form payload for email/password sign-in. */
 export interface SignInEmailPayload {
   email: string;
   password: string;
 }
 
-/**
- * POST /api/v1/auth/sign-up/email (Better Auth)
- * Form payload for email/password registration.
- */
+/** POST /api/v1/auth/sign-up/email (Better Auth) Form payload for email/password registration. */
 export interface SignUpEmailPayload {
   email: string;
   password: string;
@@ -120,9 +106,7 @@ export interface SignUpEmailPayload {
   image?: string;
 }
 
-/**
- * POST /api/v1/auth/sign-in/social (Better Auth)
- */
+/** POST /api/v1/auth/sign-in/social (Better Auth) */
 export interface SignInSocialPayload {
   provider: OAuthProvider;
   callbackURL?: string;
@@ -132,10 +116,7 @@ export interface SignInSocialPayload {
 // 2. ACCOUNTS
 // ============================================================================
 
-/**
- * POST /api/v1/accounts
- * Form payload for creating a new ledger account.
- */
+/** POST /api/v1/accounts Form payload for creating a new ledger account. */
 export interface CreateAccountPayload {
   /** Account name (max 100 characters) */
   name: string;
@@ -147,10 +128,7 @@ export interface CreateAccountPayload {
   openingBalanceDate?: ISODateTimeString | ISODateString;
 }
 
-/**
- * PATCH /api/v1/accounts/:id
- * Form payload for editing an existing account.
- */
+/** PATCH /api/v1/accounts/:id Form payload for editing an existing account. */
 export interface UpdateAccountPayload {
   /** Account name (max 100 characters) */
   name?: string;
@@ -162,11 +140,7 @@ export interface UpdateAccountPayload {
   isActive?: boolean;
 }
 
-/**
- * GET /api/v1/accounts
- * GET /api/v1/accounts/balances
- * Query parameters for listing accounts.
- */
+/** GET /api/v1/accounts GET /api/v1/accounts/balances Query parameters for listing accounts. */
 export interface GetAccountsQuery {
   /** Include soft-deleted / archived accounts. Defaults to false. */
   includeArchived?: boolean;
@@ -175,19 +149,15 @@ export interface GetAccountsQuery {
 }
 
 /**
- * GET /api/v1/accounts/:id
- * GET /api/v1/accounts/:id/balance
- * Query parameters for fetching single account balance.
+ * GET /api/v1/accounts/:id GET /api/v1/accounts/:id/balance Query parameters for fetching single
+ * account balance.
  */
 export interface GetBalanceQuery {
   /** Compute balance as of a specific date-time */
   asOf?: ISODateTimeString | ISODateString;
 }
 
-/**
- * GET /api/v1/accounts/:id/balances
- * Query parameters for historical daily balances series.
- */
+/** GET /api/v1/accounts/:id/balances Query parameters for historical daily balances series. */
 export interface GetBalanceRangeQuery {
   /** Start date (ISO-8601 date or date-time) */
   from: ISODateTimeString | ISODateString;
@@ -195,10 +165,7 @@ export interface GetBalanceRangeQuery {
   to: ISODateTimeString | ISODateString;
 }
 
-/**
- * GET /api/v1/accounts/:id/transactions
- * Query parameters for paginated account ledger history.
- */
+/** GET /api/v1/accounts/:id/transactions Query parameters for paginated account ledger history. */
 export interface GetAccountHistoryQuery extends PaginationQuery {
   /** Filter transactions on or after this date */
   from?: ISODateTimeString | ISODateString;
@@ -206,14 +173,11 @@ export interface GetAccountHistoryQuery extends PaginationQuery {
   to?: ISODateTimeString | ISODateString;
 }
 
-/**
- * DELETE /api/v1/accounts/:id
- * Query parameters for account deletion.
- */
+/** DELETE /api/v1/accounts/:id Query parameters for account deletion. */
 export interface DeleteAccountQuery {
   /**
-   * If true, hard-deletes the account and cascades ledger entries if allowed.
-   * If false or omitted, soft-archives the account. Defaults to false.
+   * If true, hard-deletes the account and cascades ledger entries if allowed. If false or omitted,
+   * soft-archives the account. Defaults to false.
    */
   hard?: boolean;
 }
@@ -222,10 +186,7 @@ export interface DeleteAccountQuery {
 // 3. CATEGORIES
 // ============================================================================
 
-/**
- * POST /api/v1/categories
- * Form payload for creating a category.
- */
+/** POST /api/v1/categories Form payload for creating a category. */
 export interface CreateCategoryPayload {
   /** Category display name (e.g. "Groceries", "Salary") */
   name: string;
@@ -233,10 +194,7 @@ export interface CreateCategoryPayload {
   type: CategoryType;
 }
 
-/**
- * PATCH /api/v1/categories/:id
- * Form payload for modifying a category.
- */
+/** PATCH /api/v1/categories/:id Form payload for modifying a category. */
 export interface UpdateCategoryPayload {
   /** Updated category name */
   name?: string;
@@ -244,10 +202,7 @@ export interface UpdateCategoryPayload {
   type?: CategoryType;
 }
 
-/**
- * GET /api/v1/categories
- * Query parameters for filtering categories by type.
- */
+/** GET /api/v1/categories Query parameters for filtering categories by type. */
 export interface GetCategoriesQuery {
   /** Filter categories by "income" or "expense" */
   type?: CategoryType;
@@ -257,9 +212,7 @@ export interface GetCategoriesQuery {
 // 4. TRANSACTIONS
 // ============================================================================
 
-/**
- * Base transaction form payload fields.
- */
+/** Base transaction form payload fields. */
 interface BaseCreateTransactionPayload {
   /** Positive money amount (e.g. "45.50" or 45.50) */
   amount: MoneyInput;
@@ -291,28 +244,21 @@ export interface CreateAdjustmentTransactionPayload extends BaseCreateTransactio
 }
 
 /**
- * POST /api/v1/transactions
- * Discriminated union of valid transaction payloads.
- * For adjustments, `direction` is strictly enforced.
+ * POST /api/v1/transactions Discriminated union of valid transaction payloads. For adjustments,
+ * `direction` is strictly enforced.
  */
 export type CreateTransactionPayload =
   | CreateIncomeTransactionPayload
   | CreateExpenseTransactionPayload
   | CreateAdjustmentTransactionPayload;
 
-/**
- * PATCH /api/v1/transactions/:id
- * Form payload for updating / correcting an existing transaction.
- */
+/** PATCH /api/v1/transactions/:id Form payload for updating / correcting an existing transaction. */
 export interface UpdateTransactionPayload {
   /** Updated positive money amount */
   amount?: MoneyInput;
   /** Move transaction to another account */
   accountId?: string;
-  /**
-   * Reassign category UUID, or pass `null` to clear the category.
-   * Omit to leave category unchanged.
-   */
+  /** Reassign category UUID, or pass `null` to clear the category. Omit to leave category unchanged. */
   categoryId?: string | null;
   /** Updated description (max 500 characters) */
   description?: string;
@@ -322,10 +268,7 @@ export interface UpdateTransactionPayload {
   direction?: AdjustmentDirection;
 }
 
-/**
- * GET /api/v1/transactions
- * Query parameters for searching, filtering, and paginating transactions.
- */
+/** GET /api/v1/transactions Query parameters for searching, filtering, and paginating transactions. */
 export interface GetTransactionsQuery extends PaginationQuery {
   /** Filter transactions on or after this date */
   from?: ISODateTimeString | ISODateString;
@@ -343,27 +286,17 @@ export interface GetTransactionsQuery extends PaginationQuery {
   includeReversed?: boolean;
 }
 
-/**
- * POST /api/v1/transactions/:id/reverse
- * Payload for creating a compensating reversal transaction.
- */
+/** POST /api/v1/transactions/:id/reverse Payload for creating a compensating reversal transaction. */
 export interface ReverseTransactionPayload {
-  /**
-   * Date-time when the reversal should be posted.
-   * Defaults to the current timestamp if omitted.
-   */
+  /** Date-time when the reversal should be posted. Defaults to the current timestamp if omitted. */
   occurredAt?: ISODateTimeString | ISODateString;
 }
 
-/**
- * DELETE /api/v1/transactions/:id
- * Query parameters for deleting/reversing a transaction.
- */
+/** DELETE /api/v1/transactions/:id Query parameters for deleting/reversing a transaction. */
 export interface DeleteTransactionQuery {
   /**
-   * If true, hard deletes the transaction from the ledger.
-   * If false or omitted, creates a compensating reversal transaction.
-   * Defaults to false.
+   * If true, hard deletes the transaction from the ledger. If false or omitted, creates a
+   * compensating reversal transaction. Defaults to false.
    */
   hard?: boolean;
 }
@@ -372,10 +305,7 @@ export interface DeleteTransactionQuery {
 // 5. TRANSFERS
 // ============================================================================
 
-/**
- * POST /api/v1/transfers
- * Form payload for creating a transfer between two accounts.
- */
+/** POST /api/v1/transfers Form payload for creating a transfer between two accounts. */
 export interface CreateTransferPayload {
   /** Source account UUID (debited) */
   fromAccountId: string;
@@ -383,10 +313,7 @@ export interface CreateTransferPayload {
   toAccountId: string;
   /** Transfer amount (positive decimal string or number) */
   amount: MoneyInput;
-  /**
-   * Optional transfer fee debited from source account.
-   * Defaults to "0".
-   */
+  /** Optional transfer fee debited from source account. Defaults to "0". */
   fee?: MoneyInput;
   /** ISO-8601 date-time when transfer occurred. Defaults to now. */
   occurredAt?: ISODateTimeString | ISODateString;
@@ -394,10 +321,7 @@ export interface CreateTransferPayload {
   description?: string;
 }
 
-/**
- * PATCH /api/v1/transfers/:transactionId
- * Form payload for updating an existing transfer.
- */
+/** PATCH /api/v1/transfers/:transactionId Form payload for updating an existing transfer. */
 export interface UpdateTransferPayload {
   /** Updated transfer amount */
   amount?: MoneyInput;
@@ -409,10 +333,7 @@ export interface UpdateTransferPayload {
   description?: string;
 }
 
-/**
- * GET /api/v1/transfers
- * Query parameters for listing and paginating transfers.
- */
+/** GET /api/v1/transfers Query parameters for listing and paginating transfers. */
 export interface GetTransfersQuery extends PaginationQuery {
   /** Filter transfers on or after this date */
   from?: ISODateTimeString | ISODateString;
@@ -424,24 +345,17 @@ export interface GetTransfersQuery extends PaginationQuery {
   sortOrder?: SortOrder;
 }
 
-/**
- * POST /api/v1/transfers/:transactionId/reverse
- * Payload for reversing a transfer.
- */
+/** POST /api/v1/transfers/:transactionId/reverse Payload for reversing a transfer. */
 export interface ReverseTransferPayload {
   /** Date-time for the compensating reversal. Defaults to now. */
   occurredAt?: ISODateTimeString | ISODateString;
 }
 
-/**
- * DELETE /api/v1/transfers/:transactionId
- * Query parameters for transfer deletion.
- */
+/** DELETE /api/v1/transfers/:transactionId Query parameters for transfer deletion. */
 export interface DeleteTransferQuery {
   /**
-   * If true, hard deletes the transfer.
-   * If false or omitted, posts a compensating reversal transfer.
-   * Defaults to false.
+   * If true, hard deletes the transfer. If false or omitted, posts a compensating reversal
+   * transfer. Defaults to false.
    */
   hard?: boolean;
 }
@@ -450,10 +364,7 @@ export interface DeleteTransferQuery {
 // 6. CREDIT CARDS
 // ============================================================================
 
-/**
- * POST /api/v1/credit-cards
- * Form payload for creating a credit card liability account.
- */
+/** POST /api/v1/credit-cards Form payload for creating a credit card liability account. */
 export interface CreateCreditCardPayload {
   /** Card name (max 100 characters, e.g. "Chase Sapphire") */
   name: string;
@@ -473,10 +384,7 @@ export interface CreateCreditCardPayload {
   paymentAccountId?: string;
 }
 
-/**
- * PATCH /api/v1/credit-cards/:accountId
- * Form payload for updating credit card metadata.
- */
+/** PATCH /api/v1/credit-cards/:accountId Form payload for updating credit card metadata. */
 export interface UpdateCreditCardPayload {
   /** Card name (max 100 characters) */
   name?: string;
@@ -488,9 +396,7 @@ export interface UpdateCreditCardPayload {
   dueDay?: number;
   /** Exactly 4 digits */
   last4?: string;
-  /**
-   * Default asset account UUID for payments, or `null` to detach.
-   */
+  /** Default asset account UUID for payments, or `null` to detach. */
   paymentAccountId?: string | null;
   /** Revised opening balance */
   openingBalance?: MoneyInput;
@@ -499,8 +405,8 @@ export interface UpdateCreditCardPayload {
 }
 
 /**
- * POST /api/v1/credit-cards/:accountId/payments
- * Form payload for paying down a credit card balance from an asset account.
+ * POST /api/v1/credit-cards/:accountId/payments Form payload for paying down a credit card balance
+ * from an asset account.
  */
 export interface PayCreditCardPayload {
   /** Source asset account UUID (bank, checking, savings) */
@@ -515,19 +421,13 @@ export interface PayCreditCardPayload {
   description?: string;
 }
 
-/**
- * GET /api/v1/credit-cards
- * Query parameters for listing credit cards.
- */
+/** GET /api/v1/credit-cards Query parameters for listing credit cards. */
 export interface GetCreditCardsQuery {
   /** Include archived cards. Defaults to false. */
   includeArchived?: boolean;
 }
 
-/**
- * DELETE /api/v1/credit-cards/:accountId
- * Query parameters for deleting a credit card account.
- */
+/** DELETE /api/v1/credit-cards/:accountId Query parameters for deleting a credit card account. */
 export interface DeleteCreditCardQuery {
   /** Hard delete if true; soft archive if false. Defaults to false. */
   hard?: boolean;
@@ -537,10 +437,7 @@ export interface DeleteCreditCardQuery {
 // 7. DEBIT CARDS
 // ============================================================================
 
-/**
- * POST /api/v1/debit-cards
- * Form payload for linking a debit card to a bank/asset account.
- */
+/** POST /api/v1/debit-cards Form payload for linking a debit card to a bank/asset account. */
 export interface CreateDebitCardPayload {
   /** Asset account UUID to which this debit card is tied */
   accountId: string;
@@ -550,10 +447,7 @@ export interface CreateDebitCardPayload {
   last4?: string;
 }
 
-/**
- * PATCH /api/v1/debit-cards/:id
- * Form payload for editing a debit card.
- */
+/** PATCH /api/v1/debit-cards/:id Form payload for editing a debit card. */
 export interface UpdateDebitCardPayload {
   /** Re-link to another account UUID */
   accountId?: string;
@@ -563,10 +457,7 @@ export interface UpdateDebitCardPayload {
   last4?: string;
 }
 
-/**
- * GET /api/v1/debit-cards
- * Query parameters for listing debit cards.
- */
+/** GET /api/v1/debit-cards Query parameters for listing debit cards. */
 export interface GetDebitCardsQuery extends PaginationQuery {
   /** Filter debit cards linked to a specific account UUID */
   accountId?: string;
@@ -576,10 +467,7 @@ export interface GetDebitCardsQuery extends PaginationQuery {
 // 8. REPORTS
 // ============================================================================
 
-/**
- * GET /api/v1/reports/monthly
- * Query parameters for monthly financial report.
- */
+/** GET /api/v1/reports/monthly Query parameters for monthly financial report. */
 export interface MonthlyReportQuery {
   /** Month number (1-12) */
   month: number;
@@ -589,10 +477,7 @@ export interface MonthlyReportQuery {
   includeTransferFees?: boolean;
 }
 
-/**
- * GET /api/v1/reports/yearly
- * Query parameters for yearly financial report with monthly series.
- */
+/** GET /api/v1/reports/yearly Query parameters for yearly financial report with monthly series. */
 export interface YearlyReportQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
@@ -600,10 +485,7 @@ export interface YearlyReportQuery {
   includeTransferFees?: boolean;
 }
 
-/**
- * GET /api/v1/reports/range
- * Query parameters for custom date range financial report.
- */
+/** GET /api/v1/reports/range Query parameters for custom date range financial report. */
 export interface RangeReportQuery {
   /** Start date-time (ISO-8601) */
   from: ISODateTimeString | ISODateString;
@@ -613,10 +495,7 @@ export interface RangeReportQuery {
   includeTransferFees?: boolean;
 }
 
-/**
- * GET /api/v1/reports/expenses-by-category
- * Query parameters for category-grouped expense breakdown.
- */
+/** GET /api/v1/reports/expenses-by-category Query parameters for category-grouped expense breakdown. */
 export interface ExpenseBreakdownQuery {
   /** Start date-time (ISO-8601) */
   from: ISODateTimeString | ISODateString;
@@ -626,10 +505,7 @@ export interface ExpenseBreakdownQuery {
   includeTransferFees?: boolean;
 }
 
-/**
- * GET /api/v1/reports/account-balances
- * Query parameters for account balances report.
- */
+/** GET /api/v1/reports/account-balances Query parameters for account balances report. */
 export interface AccountBalancesReportQuery {
   /** Balance calculation snapshot date-time (ISO-8601). Defaults to now. */
   asOf?: ISODateTimeString | ISODateString;
@@ -637,10 +513,7 @@ export interface AccountBalancesReportQuery {
   includeArchived?: boolean;
 }
 
-/**
- * GET /api/v1/reports/cash-flow
- * Query parameters for cash flow breakdown series.
- */
+/** GET /api/v1/reports/cash-flow Query parameters for cash flow breakdown series. */
 export interface CashFlowReportQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
@@ -654,17 +527,13 @@ export interface CashFlowReportQuery {
 // 9. DASHBOARD SPECIALS (LEGACY COMPATIBILITY)
 // ============================================================================
 
-/**
- * GET /api/v1/specials/financial-summary-yearly
- */
+/** GET /api/v1/specials/financial-summary-yearly */
 export interface SpecialsFinancialSummaryYearlyQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
 }
 
-/**
- * GET /api/v1/specials/financial-summary-monthly
- */
+/** GET /api/v1/specials/financial-summary-monthly */
 export interface SpecialsFinancialSummaryMonthlyQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
@@ -672,25 +541,19 @@ export interface SpecialsFinancialSummaryMonthlyQuery {
   month: number;
 }
 
-/**
- * GET /api/v1/specials/cash-flow
- */
+/** GET /api/v1/specials/cash-flow */
 export interface SpecialsCashFlowQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
 }
 
-/**
- * GET /api/v1/specials/yearly-categories
- */
+/** GET /api/v1/specials/yearly-categories */
 export interface SpecialsYearlyCategoriesQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
 }
 
-/**
- * GET /api/v1/specials/recent-transactions
- */
+/** GET /api/v1/specials/recent-transactions */
 export interface SpecialsRecentTransactionsQuery {
   /** 4-digit calendar year (1900-2100) */
   year: number;
@@ -700,10 +563,7 @@ export interface SpecialsRecentTransactionsQuery {
 // 10. LOANS & LOAN PAYMENTS
 // ============================================================================
 
-/**
- * POST /api/v1/loans
- * Form payload for creating a loan tracker.
- */
+/** POST /api/v1/loans Form payload for creating a loan tracker. */
 export interface CreateLoanPayload {
   /** Loan title or contact name (e.g. "Personal loan to John") */
   name: string;
@@ -721,10 +581,7 @@ export interface CreateLoanPayload {
   status?: LoanStatus;
 }
 
-/**
- * PATCH /api/v1/loans/:loanId
- * Form payload for editing a loan.
- */
+/** PATCH /api/v1/loans/:loanId Form payload for editing a loan. */
 export interface UpdateLoanPayload {
   /** Updated loan name */
   name?: string;
@@ -742,10 +599,7 @@ export interface UpdateLoanPayload {
   status?: LoanStatus;
 }
 
-/**
- * POST /api/v1/loans/:loanId/payments
- * Form payload for registering a payment against a loan.
- */
+/** POST /api/v1/loans/:loanId/payments Form payload for registering a payment against a loan. */
 export interface CreateLoanPaymentPayload {
   /** Payment amount (minimum 0.01) */
   amount: number;
@@ -756,8 +610,8 @@ export interface CreateLoanPaymentPayload {
 }
 
 /**
- * PATCH /api/v1/loans/:loanId/payments/:paymentId
- * Form payload for modifying a recorded loan payment.
+ * PATCH /api/v1/loans/:loanId/payments/:paymentId Form payload for modifying a recorded loan
+ * payment.
  */
 export interface UpdateLoanPaymentPayload {
   /** Updated payment amount (minimum 0.01) */
@@ -772,10 +626,7 @@ export interface UpdateLoanPaymentPayload {
 // 11. REMINDERS
 // ============================================================================
 
-/**
- * POST /api/v1/reminders
- * Form payload for creating a payment / bill reminder.
- */
+/** POST /api/v1/reminders Form payload for creating a payment / bill reminder. */
 export interface CreateReminderPayload {
   /** Reminder title (e.g. "Rent", "Electric Bill") */
   title: string;
@@ -789,10 +640,7 @@ export interface CreateReminderPayload {
   status?: ReminderStatus;
 }
 
-/**
- * PATCH /api/v1/reminders/:id
- * Form payload for editing a reminder.
- */
+/** PATCH /api/v1/reminders/:id Form payload for editing a reminder. */
 export interface UpdateReminderPayload {
   /** Updated title */
   title?: string;
@@ -810,10 +658,7 @@ export interface UpdateReminderPayload {
 // 12. SAVINGS
 // ============================================================================
 
-/**
- * POST /api/v1/savings
- * Form payload for creating a savings goal.
- */
+/** POST /api/v1/savings Form payload for creating a savings goal. */
 export interface CreateSavingPayload {
   /** Savings goal title (e.g. "Emergency Fund", "New Laptop") */
   name: string;
@@ -825,10 +670,7 @@ export interface CreateSavingPayload {
   targetDate?: ISODateTimeString | ISODateString;
 }
 
-/**
- * PATCH /api/v1/savings/:id
- * Form payload for editing a savings goal.
- */
+/** PATCH /api/v1/savings/:id Form payload for editing a savings goal. */
 export interface UpdateSavingPayload {
   /** Updated savings goal name */
   name?: string;
@@ -845,9 +687,9 @@ export interface UpdateSavingPayload {
 // ============================================================================
 
 /**
- * Endpoint map for HTTP routes that accept a JSON body payload (POST, PATCH, PUT).
- * Use this in frontend API clients (e.g. Axios, TanStack Query, Redux Toolkit, fetch)
- * to ensure exact, strictly-typed request bodies.
+ * Endpoint map for HTTP routes that accept a JSON body payload (POST, PATCH, PUT). Use this in
+ * frontend API clients (e.g. Axios, TanStack Query, Redux Toolkit, fetch) to ensure exact,
+ * strictly-typed request bodies.
  */
 export interface ApiEndpointBodyMap {
   // Auth & Better Auth
@@ -900,9 +742,7 @@ export interface ApiEndpointBodyMap {
   "PATCH /api/v1/savings/:id": UpdateSavingPayload;
 }
 
-/**
- * Endpoint map for routes that accept URL query parameters.
- */
+/** Endpoint map for routes that accept URL query parameters. */
 export interface ApiEndpointQueryMap {
   // Auth
   "GET /api/v1/auth/google": StartOAuthQuery;
@@ -951,9 +791,7 @@ export interface ApiEndpointQueryMap {
   "GET /api/v1/specials/recent-transactions": SpecialsRecentTransactionsQuery;
 }
 
-/**
- * Unified endpoint request descriptor mapping every endpoint to its required parameters.
- */
+/** Unified endpoint request descriptor mapping every endpoint to its required parameters. */
 export interface ApiEndpointRequestMap {
   // Public smoke & health
   "GET /hello": { query?: never; body?: never };
@@ -1085,13 +923,13 @@ export interface ApiEndpointRequestMap {
 // ============================================================================
 
 /**
- * Extracts the required body payload type for a given endpoint.
- * Example: `type CatPayload = RequestBody<"POST /api/v1/categories">;`
+ * Extracts the required body payload type for a given endpoint. Example: `type CatPayload =
+ * RequestBody<"POST /api/v1/categories">;`
  */
 export type RequestBody<K extends keyof ApiEndpointBodyMap> = ApiEndpointBodyMap[K];
 
 /**
- * Extracts the query parameter type for a given endpoint.
- * Example: `type TxQuery = RequestQuery<"GET /api/v1/transactions">;`
+ * Extracts the query parameter type for a given endpoint. Example: `type TxQuery =
+ * RequestQuery<"GET /api/v1/transactions">;`
  */
 export type RequestQuery<K extends keyof ApiEndpointQueryMap> = ApiEndpointQueryMap[K];

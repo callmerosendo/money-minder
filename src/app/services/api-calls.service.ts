@@ -1,13 +1,13 @@
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { type Observable, catchError, map, throwError } from "rxjs";
-
 import {
   categoryTotalsAdapter,
   paginatedTransfersAdapter,
   yearlyCategoriesAdapter,
 } from "../adapters";
 import { API_BASE_URL } from "../constants/api";
+
 import type {
   Account,
   Category,
@@ -57,6 +57,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the financial summary for a specific year.
+   *
    * @returns An Observable that emits the financial summary data.
    */
   getFinancialSummary(): Observable<SpecialsFinancialSummaryYearly> {
@@ -68,6 +69,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the recent transactions.
+   *
    * @returns An Observable that emits the recent transactions data.
    */
   getRecentTransactions(): Observable<SpecialsRecentTransactionItem[]> {
@@ -79,6 +81,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the cash flow data.
+   *
    * @returns An Observable of type LegacyCashFlowItem[] representing the cash flow data.
    */
   getCashFlow(): Observable<LegacyCashFlowItem[]> {
@@ -90,6 +93,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the yearly main categories.
+   *
    * @returns An Observable of type SpecialsCategoryItem[] representing the main categories.
    */
   getMainCategories(): Observable<SpecialsCategoryItem[]> {
@@ -102,6 +106,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the savings data.
+   *
    * @returns An Observable of type Saving[] representing the savings data.
    */
   getSavings(): Observable<Saving[]> {
@@ -113,6 +118,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the reminders data.
+   *
    * @returns An Observable of type Reminder[] representing the reminders data.
    */
   getReminders(): Observable<Reminder[]> {
@@ -122,9 +128,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Reminders", error)));
   }
 
-  /**
-   * Retrieves every category, optionally filtered by income/expense.
-   */
+  /** Retrieves every category, optionally filtered by income/expense. */
   getCategories(query: GetCategoriesQuery = {}): Observable<Category[]> {
     const url = `${API_BASE_URL}/categories`;
     return this.http
@@ -134,6 +138,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the quote of the day.
+   *
    * @returns An Observable of type DailyPhraseResponse representing the quote of the day.
    */
   getQuote(): Observable<DailyPhraseResponse | null> {
@@ -143,9 +148,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Quote", error)));
   }
 
-  /**
-   * Searches, filters, and paginates transactions.
-   */
+  /** Searches, filters, and paginates transactions. */
   getTransactions(query: GetTransactionsQuery = {}): Observable<PaginatedResponse<Transaction>> {
     const url = `${API_BASE_URL}/transactions`;
     return this.http
@@ -155,6 +158,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the newest income transactions.
+   *
    * @returns An Observable of type Transaction[] representing the last entries.
    */
   getLastEntries(): Observable<Transaction[]> {
@@ -168,6 +172,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves the newest expense transactions.
+   *
    * @returns An Observable of type Transaction[] representing the last exits.
    */
   getLastExits(): Observable<Transaction[]> {
@@ -179,9 +184,7 @@ export class ApiCallsService {
     }).pipe(map((result) => result.items ?? []));
   }
 
-  /**
-   * Retrieves every expense recorded against a credit card account, newest first.
-   */
+  /** Retrieves every expense recorded against a credit card account, newest first. */
   getCardTransactions(creditCardAccountId: string): Observable<Transaction[]> {
     return this.getTransactions({
       type: "expense",
@@ -192,9 +195,7 @@ export class ApiCallsService {
     }).pipe(map((result) => result.items ?? []));
   }
 
-  /**
-   * Retrieves the expenses that touch a credit card liability account.
-   */
+  /** Retrieves the expenses that touch a credit card liability account. */
   getAllCardTransactions(): Observable<Transaction[]> {
     return this.getTransactions({
       type: "expense",
@@ -220,6 +221,7 @@ export class ApiCallsService {
 
   /**
    * Retrieves monthly income grouped by category for a specific year and month.
+   *
    * @param year - The year of the entries.
    * @param month - The month of the entries (01-12).
    * @returns An Observable of SpecialsCategoryItem array representing the monthly entries.
@@ -249,9 +251,7 @@ export class ApiCallsService {
     );
   }
 
-  /**
-   * Retrieves every credit card account.
-   */
+  /** Retrieves every credit card account. */
   getCreditCards(): Observable<CreditCardAccount[]> {
     const url = `${API_BASE_URL}/credit-cards`;
     return this.http
@@ -259,9 +259,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Credit Cards", error)));
   }
 
-  /**
-   * Retrieves every active account with its server-calculated balance.
-   */
+  /** Retrieves every active account with its server-calculated balance. */
   getAccounts(): Observable<Account[]> {
     const url = `${API_BASE_URL}/accounts`;
     return this.http
@@ -269,9 +267,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Accounts", error)));
   }
 
-  /**
-   * Retrieves transfers, flattened into the table view model.
-   */
+  /** Retrieves transfers, flattened into the table view model. */
   getTransfers(page = 1, pageSize = 15): Observable<PaginatedResponse<Transfer>> {
     const url = `${API_BASE_URL}/transfers?page=${page}&pageSize=${pageSize}`;
     return this.http.get<PaginatedResponse<TransferTransaction>>(url).pipe(
@@ -280,9 +276,7 @@ export class ApiCallsService {
     );
   }
 
-  /**
-   * Retrieves debit cards, optionally filtered by linked account.
-   */
+  /** Retrieves debit cards, optionally filtered by linked account. */
   getDebitCards(
     accountId?: string,
     page = 1,
@@ -294,9 +288,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Debit Cards", error)));
   }
 
-  /**
-   * Retrieves the current billing summary for every credit card.
-   */
+  /** Retrieves the current billing summary for every credit card. */
   getPurchases(): Observable<CreditCardPurchasesSummary[]> {
     const url = `${API_BASE_URL}/credit-cards/purchases`;
     return this.http
@@ -304,9 +296,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Purchases", error)));
   }
 
-  /**
-   * Retrieves every loan with its computed totals and latest payments.
-   */
+  /** Retrieves every loan with its computed totals and latest payments. */
   getLoans(): Observable<LoanListItem[]> {
     const url = `${API_BASE_URL}/loans`;
     return this.http
@@ -314,9 +304,7 @@ export class ApiCallsService {
       .pipe(catchError((error) => this.handleError("Loans", error)));
   }
 
-  /**
-   * Loads a query object into `HttpParams`, skipping blank values.
-   */
+  /** Loads a query object into `HttpParams`, skipping blank values. */
   private toHttpParams(query: object): HttpParams {
     let params = new HttpParams();
 

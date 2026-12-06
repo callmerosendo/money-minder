@@ -8,6 +8,8 @@ import {
   output,
 } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { AlertService } from "@app/services";
+import { isValidPositiveMoney, moneyToNumber } from "@app/utils";
 
 import type {
   Account,
@@ -16,8 +18,6 @@ import type {
   Transaction,
   UpdateTransactionPayload,
 } from "@app/models";
-import { AlertService } from "@app/services";
-import { isValidPositiveMoney, moneyToNumber } from "@app/utils";
 
 interface EditTransactionForm {
   amount: FormControl<number>;
@@ -57,8 +57,8 @@ export class ModalEditTransactionComponent implements OnInit {
   readonly currentAccount = computed(() => this.transaction().movements[0]?.account ?? null);
 
   /**
-   * The API refuses to update transactions on archived accounts, so the user
-   * has to pick an active one before saving.
+   * The API refuses to update transactions on archived accounts, so the user has to pick an active
+   * one before saving.
    */
   readonly currentAccountArchived = computed(() => this.currentAccount()?.isActive === false);
 

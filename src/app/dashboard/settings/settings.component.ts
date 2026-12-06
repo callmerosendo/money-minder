@@ -1,10 +1,10 @@
 import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-
 import { ThemeToggleComponent } from "@app/core/theme-toggle";
-import type { Category, CategoryType } from "@app/models";
 import { AlertService } from "@app/services/alert.service";
 import { TransactionCategoriesStore } from "@app/store";
+
+import type { Category, CategoryType } from "@app/models";
 
 @Component({
   selector: "app-settings",

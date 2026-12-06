@@ -1,5 +1,6 @@
-import type { Route, Routes } from "@angular/router";
 import { isLoggedInGuard } from "@app/guards/is-logged-in.guard";
+
+import type { Route, Routes } from "@angular/router";
 
 const protectedRoute = (
   path: string,

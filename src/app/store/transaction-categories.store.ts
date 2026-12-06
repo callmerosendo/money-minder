@@ -1,18 +1,18 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { InjectionToken, inject } from "@angular/core";
+import { ApiCallsService, FormSubmitService } from "@app/services";
+import { isBrowserPlatform } from "@app/utils";
+import { extractApiErrorMessage } from "@app/utils";
+import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
+import { firstValueFrom } from "rxjs";
+import defaultCategoriesJson from "../constants/default-categories.json";
+
 import type {
   Category,
   CategoryType,
   CreateCategoryPayload,
   UpdateCategoryPayload,
 } from "@app/models";
-import { ApiCallsService, FormSubmitService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
-import { extractApiErrorMessage } from "@app/utils";
-import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
-import { firstValueFrom } from "rxjs";
-
-import defaultCategoriesJson from "../constants/default-categories.json";
 
 type TransactionCategoriesState = {
   categories: Category[];
@@ -58,8 +58,8 @@ const categoriesState = new InjectionToken<TransactionCategoriesState>(
 );
 
 /**
- * Global plus user-owned categories used by the transaction form and settings.
- * Kept separate from `CategoriesStore`, which holds chart aggregates.
+ * Global plus user-owned categories used by the transaction form and settings. Kept separate from
+ * `CategoriesStore`, which holds chart aggregates.
  */
 export const TransactionCategoriesStore = signalStore(
   { providedIn: "root" },
@@ -141,8 +141,8 @@ export const TransactionCategoriesStore = signalStore(
       },
 
       /**
-       * Deletes a category. Returns `false` when the API rejects the delete,
-       * including when existing transactions reference the category.
+       * Deletes a category. Returns `false` when the API rejects the delete, including when
+       * existing transactions reference the category.
        */
       async deleteCategory(id: string): Promise<boolean> {
         patchState(store, { isSaving: true, error: null });
@@ -168,8 +168,8 @@ export const TransactionCategoriesStore = signalStore(
       },
 
       /**
-       * Creates the default categories that do not already exist for their type.
-       * Returns how many categories were created.
+       * Creates the default categories that do not already exist for their type. Returns how many
+       * categories were created.
        */
       async seedDefaultCategories(): Promise<number> {
         patchState(store, { isSeeding: true, error: null });

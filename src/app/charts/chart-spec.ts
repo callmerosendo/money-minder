@@ -1,6 +1,6 @@
 import { LegacyCashFlowItem, SpecialsCategoryItem } from "@app/models";
-import { ChartSpec } from "./chart.types";
 import { moneyToNumber } from "@app/utils";
+import { ChartSpec } from "./chart.types";
 
 const MONTHS: Record<string, string> = {
   "01": "Enero",
@@ -20,9 +20,8 @@ const MONTHS: Record<string, string> = {
 /**
  * Converts the yearly monthly series into the bar chart model.
  *
- * The API always returns twelve rows (zero-filled months included). Months
- * without any movement are skipped so the chart only shows months that
- * actually have data.
+ * The API always returns twelve rows (zero-filled months included). Months without any movement are
+ * skipped so the chart only shows months that actually have data.
  */
 export const toCashFlowBarSpec = (items: LegacyCashFlowItem[]): ChartSpec => {
   const visible = items.filter(

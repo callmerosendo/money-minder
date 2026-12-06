@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
-import { NotificationService } from "./notification.service";
 import { NOTIFICATION_MESSAGES } from "@app/constants";
+import { NotificationService } from "./notification.service";
+
 import type { NotificationConfig } from "@app/models";
 
 @Injectable({

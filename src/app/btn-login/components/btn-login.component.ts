@@ -1,6 +1,5 @@
 import { NgOptimizedImage } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
-
 import { NavigationBttnComponent } from "@app/core/navigation-bttn";
 import { AuthCacheService } from "@app/services/auth-cache.service";
 

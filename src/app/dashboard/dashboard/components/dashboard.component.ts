@@ -1,5 +1,4 @@
 import { Component } from "@angular/core";
-
 import { CashFlowComponent } from "./cash-flow";
 import { FinancialSummaryComponent } from "./financial-summary";
 import { GoalComponent } from "./goals";

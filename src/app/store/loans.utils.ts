@@ -6,6 +6,7 @@ import type {
 
 /**
  * Updates a specific payment within a list of payments.
+ *
  * @param payments The array of payments to update.
  * @param paymentId The id of the payment to update.
  * @param payment The payment details to update. Omitted fields are kept.
@@ -30,6 +31,7 @@ export const updateSpecificPayment = (
 
 /**
  * Calculates the difference between two payment amounts.
+ *
  * @param originalAmount The original payment amount.
  * @param newAmount The new payment amount.
  * @returns The difference between the new and original amounts.
@@ -40,6 +42,7 @@ export const calculatePaymentDifference = (originalAmount: number, newAmount: nu
 
 /**
  * Adds a new payment to a list of payments.
+ *
  * @param payments The array of payments to update.
  * @param newPayment The payment details to add.
  * @returns A new array of payments with the added payment.

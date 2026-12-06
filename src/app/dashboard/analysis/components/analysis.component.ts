@@ -1,12 +1,12 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
-
 import { ChartComponent, toCategoryPieSpec } from "@app/charts";
-import type { MonthlyReportResponse, SpecialsCategoryItem } from "@app/models";
 import { ApiCallsService } from "@app/services/api-calls.service";
 import { subtractMoney } from "@app/utils";
 import { catchError, of, switchMap, type Observable } from "rxjs";
+
+import type { MonthlyReportResponse, SpecialsCategoryItem } from "@app/models";
 
 const now = new Date();
 const INITIAL_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -49,7 +49,7 @@ export default class AnalysisComponent {
   readonly entriesSpec = computed(() => toCategoryPieSpec(this.entries(), "Ingresos"));
   readonly exitsSpec = computed(() => toCategoryPieSpec(this.exits(), "Egresos"));
 
-  /** income minus expenses for the recorded month, as a money string */
+  /** Income minus expenses for the recorded month, as a money string */
   readonly net = computed(() => {
     const s = this.summary();
     return s ? subtractMoney(s.summary.income, s.summary.expenses) : "0.00";

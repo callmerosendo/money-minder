@@ -4,7 +4,7 @@
       class="grid grid-cols-1 gap-0 border-y border-rule-2 @md:grid-cols-3"
       aria-label="Resumen financiero"
     >
-      <div class="py-5 @md:px-5 @md:first:pl-0 @md:not-first:border-l @md:border-rule">
+      <div class="py-5 @md:border-rule @md:px-5 @md:not-first:border-l @md:first:pl-0">
         <h2 class="text-sm font-normal text-muted">Balance total</h2>
         <p id="balance" class="stat-figure mt-2 text-3xl">
           {{ balance() | currency: "USD" : "symbol" }}

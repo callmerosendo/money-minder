@@ -8,8 +8,6 @@ import {
   input,
   signal,
 } from "@angular/core";
-
-import type { Account, Transaction, UpdateTransactionPayload } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
 import {
   AccountsStore,
@@ -18,9 +16,10 @@ import {
   TransactionsStore,
 } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
-
 import { ModalDeleteTransactionComponent } from "./modal-delete-transaction/modal-delete-transaction.component";
 import { ModalEditTransactionComponent } from "./modal-edit-transaction/modal-edit-transaction.component";
+
+import type { Account, Transaction, UpdateTransactionPayload } from "@app/models";
 
 @Component({
   selector: "app-table",

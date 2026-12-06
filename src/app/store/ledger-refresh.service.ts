@@ -1,5 +1,4 @@
 import { Injectable, inject } from "@angular/core";
-
 import { AccountsStore } from "./accounts.store";
 import { CashFlowStore } from "./cash-flow.store";
 import { CategoriesStore } from "./categories.store";
@@ -8,9 +7,9 @@ import { FinancialSummaryStore } from "./financial-summary.store";
 import { TransactionsStore } from "./transactions.store";
 
 /**
- * Reloads every server-derived view after a ledger mutation (create, edit or
- * delete). The API calculates balances, summaries and chart aggregates, so
- * refetching is safer than trying to mirror those calculations in each store.
+ * Reloads every server-derived view after a ledger mutation (create, edit or delete). The API
+ * calculates balances, summaries and chart aggregates, so refetching is safer than trying to mirror
+ * those calculations in each store.
  */
 @Injectable({ providedIn: "root" })
 export class LedgerRefreshService {

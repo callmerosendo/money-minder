@@ -5,8 +5,8 @@ interface ApiErrorBody {
 }
 
 /**
- * Normalizes the NestJS error shape (`message` may be a string or an array)
- * so components can render one readable sentence.
+ * Normalizes the NestJS error shape (`message` may be a string or an array) so components can
+ * render one readable sentence.
  */
 export const extractApiErrorMessage = (
   error: unknown,

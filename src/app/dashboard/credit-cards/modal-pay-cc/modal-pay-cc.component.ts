@@ -1,10 +1,10 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, HostListener, type OnInit, inject, input, output } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-
-import type { Account, CreditCardAccount } from "@app/models";
 import { AlertService } from "@app/services";
 import { isValidNonNegativeMoney, isValidPositiveMoney } from "@app/utils";
+
+import type { Account, CreditCardAccount } from "@app/models";
 
 interface CardPaymentForm {
   fromAccountId: FormControl<string>;

@@ -89,7 +89,7 @@
       @if (store.isLoading() && !categoriesForType().length) {
         <p class="mt-6 text-muted">Cargando categorías...</p>
       } @else if (categoriesForType().length) {
-        <ul class="mt-6 rule-list" aria-label="Categorías de {{ activeTypeLabel() }}">
+        <ul class="rule-list mt-6" aria-label="Categorías de {{ activeTypeLabel() }}">
           @for (category of categoriesForType(); track category.id) {
             <li>
               @if (editingCategory()?.id === category.id) {

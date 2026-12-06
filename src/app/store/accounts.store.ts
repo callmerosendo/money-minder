@@ -1,8 +1,6 @@
 import { InjectionToken, computed, inject } from "@angular/core";
-import type { CreateAccountPayload, UpdateAccountPayload } from "@app/models/API_REQUESTS.model";
-import type { Account } from "@app/models/API_RESPONSES.model";
-import { FormSubmitService } from "@app/services/form-submit.service";
 import { ApiCallsService } from "@app/services/api-calls.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
 import { isBrowserPlatform } from "@app/utils/platform";
 import {
   patchState,
@@ -21,6 +19,9 @@ import {
   withEntities,
 } from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
+
+import type { CreateAccountPayload, UpdateAccountPayload } from "@app/models/API_REQUESTS.model";
+import type { Account } from "@app/models/API_RESPONSES.model";
 
 type AccountsState = { loading: boolean; error: string | null; saving: boolean };
 
@@ -65,10 +66,7 @@ export const AccountsStore = signalStore(
       }
     },
 
-    /**
-     * Reloads accounts from the API. Called after a mutation so balances stay
-     * server-calculated.
-     */
+    /** Reloads accounts from the API. Called after a mutation so balances stay server-calculated. */
     async updateAccounts(): Promise<void> {
       patchState(store, { loading: true, error: null });
       try {
