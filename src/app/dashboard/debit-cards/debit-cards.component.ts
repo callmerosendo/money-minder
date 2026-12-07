@@ -1,12 +1,12 @@
 import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
+
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
+import type { DebitCard } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
 import { AccountsStore, DebitCardsStore } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
-
-import type { DebitCard } from "@app/models";
 
 interface DebitCardForm {
   accountId: FormControl<string>;

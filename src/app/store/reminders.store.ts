@@ -1,11 +1,11 @@
 import { inject, InjectionToken } from "@angular/core";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { withEntities } from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
 
 import type { Reminder } from "@app/models";
+import { ApiCallsService } from "@app/services";
+import { isBrowserPlatform } from "@app/utils";
 
 type RemindersState = {
   reminders: Reminder[];

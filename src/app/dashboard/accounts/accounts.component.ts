@@ -2,14 +2,14 @@ import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
+
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
+import type { ApiAccount, WritableAccountType } from "@app/models/api.model";
+import type { AccountType } from "@app/models/API_RESPONSES.model";
 import { AlertService } from "@app/services/alert.service";
 import { AccountsStore } from "@app/store/accounts.store";
 import { extractApiErrorMessage } from "@app/utils/api-error";
 import { isValidNonNegativeMoney, toMoney } from "@app/utils/money";
-
-import type { ApiAccount, WritableAccountType } from "@app/models/api.model";
-import type { AccountType } from "@app/models/API_RESPONSES.model";
 
 interface AccountForm {
   name: FormControl<string>;

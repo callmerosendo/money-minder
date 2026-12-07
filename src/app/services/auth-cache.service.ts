@@ -1,9 +1,9 @@
 import { isPlatformBrowser } from "@angular/common";
 import { HttpClient, type HttpResponse } from "@angular/common/http";
 import { Injectable, PLATFORM_ID, computed, inject, signal } from "@angular/core";
-import { AUTH_BASE_URL, type OAuthProvider, authCallbackUrl } from "@app/constants/api";
 import { firstValueFrom } from "rxjs";
 
+import { AUTH_BASE_URL, type OAuthProvider, authCallbackUrl } from "@app/constants/api";
 import type { ApiSession } from "@app/models";
 
 export interface User {

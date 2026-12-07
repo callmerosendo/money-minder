@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from "@angular/core";
-import { FormSubmitService } from "@app/services";
 
 import type { CreateLoanPaymentPayload, UpdateLoanPaymentPayload } from "@app/models";
+import { FormSubmitService } from "@app/services";
 
 @Injectable()
 export class PaymentStateService {

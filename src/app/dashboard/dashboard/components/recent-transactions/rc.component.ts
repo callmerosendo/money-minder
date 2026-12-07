@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, inject } from "@angular/core";
+
 import { TransactionsStore } from "@app/store";
 
 @Component({

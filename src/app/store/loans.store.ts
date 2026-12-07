@@ -1,11 +1,12 @@
 import { InjectionToken, inject } from "@angular/core";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
-import { addNewPayment, calculatePaymentDifference, updateSpecificPayment } from "./loans.utils";
 
 import type { CreateLoanPaymentPayload, LoanListItem, UpdateLoanPaymentPayload } from "@app/models";
+import { ApiCallsService } from "@app/services";
+import { isBrowserPlatform } from "@app/utils";
+
+import { addNewPayment, calculatePaymentDifference, updateSpecificPayment } from "./loans.utils";
 
 type LoansState = {
   loans: LoanListItem[];

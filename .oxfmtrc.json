@@ -12,12 +12,11 @@
     }
   ],
   "sortImports": {
-    "newlinesBetween": false,
+    "internalPattern": ["@app/"],
     "groups": [
-      ["value-builtin", "value-external"],
-      ["value-internal", "value-parent", "value-sibling", "value-index"],
-      { "newlinesBetween": true },
-      "type-import",
+      ["type-external", "value-builtin", "value-external"],
+      ["type-internal", "value-internal"],
+      ["type-parent", "type-sibling", "type-index", "value-parent", "value-sibling", "value-index"],
       "unknown"
     ]
   },

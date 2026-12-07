@@ -1,4 +1,5 @@
 import { Component, computed, inject } from "@angular/core";
+
 import { ChartComponent, toCashFlowBarSpec } from "@app/charts";
 import { CashFlowStore } from "@app/store";
 

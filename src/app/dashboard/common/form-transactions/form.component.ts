@@ -9,7 +9,9 @@ import {
 } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
+
 import { SubmitBttnComponent } from "@app/core";
+import type { CreateTransactionPayload, TemplateForm } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
 import {
   AccountsStore,
@@ -17,8 +19,6 @@ import {
   LedgerRefreshService,
   TransactionCategoriesStore,
 } from "@app/store";
-
-import type { CreateTransactionPayload, TemplateForm } from "@app/models";
 
 @Component({
   selector: "app-form",

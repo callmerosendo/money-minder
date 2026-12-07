@@ -1,14 +1,15 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import { SavingsCardComponent } from "@app/dashboard/common/savings-card/savings-card.component";
-import { AlertService } from "@app/services/alert.service";
-import { SavingsStore } from "@app/store/savings.store";
-import { GoalModalDeleteComponent } from "./goal-modal-delete/gmd.component";
-import { GoalModalEditComponent } from "./goal-modal-edit/gme.component";
-
 import type { CreateSavingPayload, UpdateSavingPayload } from "@app/models/API_REQUESTS.model";
 import type { Saving } from "@app/models/API_RESPONSES.model";
+import { AlertService } from "@app/services/alert.service";
+import { SavingsStore } from "@app/store/savings.store";
+
+import { GoalModalDeleteComponent } from "./goal-modal-delete/gmd.component";
+import { GoalModalEditComponent } from "./goal-modal-edit/gme.component";
 
 const emptyForm = (): CreateSavingPayload => ({
   name: "",

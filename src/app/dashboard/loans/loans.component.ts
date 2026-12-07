@@ -1,7 +1,9 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, type Signal, computed, inject } from "@angular/core";
 import { type FormGroup, ReactiveFormsModule } from "@angular/forms";
+
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
+import type { LoanDirection, LoanPaymentHistoryItem, UpdateLoanPaymentPayload } from "@app/models";
 import {
   AlertService,
   LoansFormService,
@@ -9,8 +11,6 @@ import {
   PaymentStateService,
   FormSubmitService,
 } from "@app/services";
-
-import type { LoanDirection, LoanPaymentHistoryItem, UpdateLoanPaymentPayload } from "@app/models";
 
 @Component({
   selector: "app-loans",

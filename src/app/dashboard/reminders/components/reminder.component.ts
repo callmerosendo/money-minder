@@ -1,18 +1,19 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import { RemindersCardComponent } from "@app/dashboard/common/reminders-card/reminders-card.component";
-import { AlertService, FormSubmitService } from "@app/services";
-import { RemindersStore } from "@app/store";
-import { ReminderDeleteComponent } from "./reminder-delete";
-import { ReminderEditComponent } from "./reminder-edit";
-
 import type {
   CreateReminderPayload,
   Reminder,
   ReminderRecurrence,
   UpdateReminderPayload,
 } from "@app/models";
+import { AlertService, FormSubmitService } from "@app/services";
+import { RemindersStore } from "@app/store";
+
+import { ReminderDeleteComponent } from "./reminder-delete";
+import { ReminderEditComponent } from "./reminder-edit";
 
 @Component({
   selector: "app-reminder",

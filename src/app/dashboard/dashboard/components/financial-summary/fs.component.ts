@@ -1,5 +1,6 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject } from "@angular/core";
+
 import { FinancialSummaryStore } from "@app/store";
 import { subtractMoney } from "@app/utils";
 

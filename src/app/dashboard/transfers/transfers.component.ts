@@ -2,7 +2,9 @@ import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
+
 import { SubmitBttnComponent } from "@app/core";
+import type { AccountType } from "@app/models";
 import { AlertService } from "@app/services/alert.service";
 import { FormSubmitService } from "@app/services/form-submit.service";
 import {
@@ -19,8 +21,6 @@ import {
   isValidPositiveMoney,
   toMoney,
 } from "@app/utils";
-
-import type { AccountType } from "@app/models";
 
 interface TransferForm {
   fromAccountId: FormControl<string>;

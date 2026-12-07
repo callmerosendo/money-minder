@@ -1,5 +1,3 @@
-import { ZERO_MONEY, addMoney } from "../utils";
-
 import type {
   PaginatedResponse,
   SpecialsCategoryItem,
@@ -8,6 +6,7 @@ import type {
   Transfer,
   TransferTransaction,
 } from "../models";
+import { ZERO_MONEY, addMoney } from "../utils";
 
 const toDate = (value: string | null | undefined): string => {
   if (!value) return "";

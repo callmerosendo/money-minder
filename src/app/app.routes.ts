@@ -1,8 +1,8 @@
+import type { Routes } from "@angular/router";
+
 import DashboardGuard from "./guards/dashboard.guard";
 import { HomeComponent } from "./home";
 import { MainComponent } from "./layouts/Main.component";
-
-import type { Routes } from "@angular/router";
 
 export const routes: Routes = [
   {

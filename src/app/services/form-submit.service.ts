@@ -1,8 +1,8 @@
 import { HttpClient, type HttpErrorResponse } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { type Observable, catchError, throwError } from "rxjs";
-import { API_BASE_URL } from "../constants/api";
 
+import { API_BASE_URL } from "../constants/api";
 import type {
   Account,
   ArchiveAccountResponse,

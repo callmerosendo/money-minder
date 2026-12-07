@@ -1,13 +1,13 @@
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { type Observable, catchError, map, throwError } from "rxjs";
+
 import {
   categoryTotalsAdapter,
   paginatedTransfersAdapter,
   yearlyCategoriesAdapter,
 } from "../adapters";
 import { API_BASE_URL } from "../constants/api";
-
 import type {
   Account,
   Category,

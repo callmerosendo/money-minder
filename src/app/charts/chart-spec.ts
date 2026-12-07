@@ -1,6 +1,7 @@
-import { LegacyCashFlowItem, SpecialsCategoryItem } from "@app/models";
+import type { LegacyCashFlowItem, SpecialsCategoryItem } from "@app/models";
 import { moneyToNumber } from "@app/utils";
-import { ChartSpec } from "./chart.types";
+
+import type { ChartSpec } from "./chart.types";
 
 const MONTHS: Record<string, string> = {
   "01": "Enero",

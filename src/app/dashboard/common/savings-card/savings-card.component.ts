@@ -1,8 +1,8 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, input } from "@angular/core";
-import { moneyToNumber } from "@app/utils";
 
 import type { Saving } from "@app/models";
+import { moneyToNumber } from "@app/utils";
 
 @Component({
   selector: "app-savings-card",

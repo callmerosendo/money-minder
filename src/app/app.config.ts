@@ -7,6 +7,7 @@ import {
   withComponentInputBinding,
   withInMemoryScrolling,
 } from "@angular/router";
+
 import { routes } from "./app.routes";
 import { authInterceptor } from "./core/interceptors/auth.interceptor";
 import { AppTitleStrategy } from "./strategies/title";

@@ -1,4 +1,5 @@
 import { Component, inject } from "@angular/core";
+
 import { QuoteStore } from "@app/store/quote.store";
 
 @Component({

@@ -1,9 +1,10 @@
 import { InjectionToken, inject } from "@angular/core";
-import { LegacyCashFlowItem } from "@app/models/API_RESPONSES.model";
-import { ApiCallsService } from "@app/services/api-calls.service";
-import { isBrowserPlatform } from "@app/utils/platform";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
+
+import type { LegacyCashFlowItem } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 
 type CashFlowState = {
   cashFlow: LegacyCashFlowItem[];

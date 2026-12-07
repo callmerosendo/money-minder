@@ -1,7 +1,4 @@
 import { InjectionToken, computed, inject } from "@angular/core";
-import { ApiCallsService } from "@app/services/api-calls.service";
-import { FormSubmitService } from "@app/services/form-submit.service";
-import { isBrowserPlatform } from "@app/utils/platform";
 import {
   patchState,
   signalStore,
@@ -22,6 +19,9 @@ import { firstValueFrom } from "rxjs";
 
 import type { CreateAccountPayload, UpdateAccountPayload } from "@app/models/API_REQUESTS.model";
 import type { Account } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 
 type AccountsState = { loading: boolean; error: string | null; saving: boolean };
 

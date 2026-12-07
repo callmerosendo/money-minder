@@ -1,12 +1,12 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { ChartComponent, toCategoryPieSpec } from "@app/charts";
-import { ApiCallsService } from "@app/services/api-calls.service";
-import { subtractMoney } from "@app/utils";
 import { catchError, of, switchMap, type Observable } from "rxjs";
 
+import { ChartComponent, toCategoryPieSpec } from "@app/charts";
 import type { MonthlyReportResponse, SpecialsCategoryItem } from "@app/models";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { subtractMoney } from "@app/utils";
 
 const now = new Date();
 const INITIAL_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;

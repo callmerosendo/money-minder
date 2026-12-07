@@ -8,8 +8,6 @@ import {
   output,
 } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { AlertService } from "@app/services";
-import { isValidPositiveMoney, moneyToNumber } from "@app/utils";
 
 import type {
   Account,
@@ -18,6 +16,8 @@ import type {
   Transaction,
   UpdateTransactionPayload,
 } from "@app/models";
+import { AlertService } from "@app/services";
+import { isValidPositiveMoney, moneyToNumber } from "@app/utils";
 
 interface EditTransactionForm {
   amount: FormControl<number>;

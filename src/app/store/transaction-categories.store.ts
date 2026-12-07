@@ -1,11 +1,7 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { InjectionToken, inject } from "@angular/core";
-import { ApiCallsService, FormSubmitService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
-import { extractApiErrorMessage } from "@app/utils";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
-import defaultCategoriesJson from "../constants/default-categories.json";
 
 import type {
   Category,
@@ -13,6 +9,11 @@ import type {
   CreateCategoryPayload,
   UpdateCategoryPayload,
 } from "@app/models";
+import { ApiCallsService, FormSubmitService } from "@app/services";
+import { isBrowserPlatform } from "@app/utils";
+import { extractApiErrorMessage } from "@app/utils";
+
+import defaultCategoriesJson from "../constants/default-categories.json";
 
 type TransactionCategoriesState = {
   categories: Category[];

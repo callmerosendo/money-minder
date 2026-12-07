@@ -1,5 +1,7 @@
 import { Component } from "@angular/core";
+
 import { LoginBttnComponent, NavigationBttnComponent } from "@app/core";
+
 import content from "../content.json";
 
 @Component({

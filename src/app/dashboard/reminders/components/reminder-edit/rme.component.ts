@@ -1,6 +1,5 @@
 import { Component, type OnInit, input, output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { moneyToNumber } from "@app/utils";
 
 import type {
   Reminder,
@@ -8,6 +7,7 @@ import type {
   ReminderStatus,
   UpdateReminderPayload,
 } from "@app/models";
+import { moneyToNumber } from "@app/utils";
 
 @Component({
   selector: "app-reminder-edit",

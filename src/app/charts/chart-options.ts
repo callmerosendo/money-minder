@@ -1,5 +1,6 @@
-import type { ChartSpec } from "./chart.types";
 import type { ApexAxisChartSeries, ApexChart, ApexOptions } from "ng-apexcharts";
+
+import type { ChartSpec } from "./chart.types";
 
 const FONT_FAMILY = "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif";
 const CHART_HEIGHT = 360;

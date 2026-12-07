@@ -1,13 +1,14 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
+import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
 import { CreditCardsStore } from "@app/store";
 import { extractApiErrorMessage } from "@app/utils";
-import { ModalDeleteCcComponent } from "./modal-delete-cc";
 
-import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
+import { ModalDeleteCcComponent } from "./modal-delete-cc";
 
 interface TemplateFormCC {
   name: FormControl<string>;

@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { inject } from "@angular/core/primitives/di";
 import { Title } from "@angular/platform-browser";
-import { RouterStateSnapshot, TitleStrategy } from "@angular/router";
+import { type RouterStateSnapshot, TitleStrategy } from "@angular/router";
 
 @Injectable({ providedIn: "root" })
 export class AppTitleStrategy extends TitleStrategy {
