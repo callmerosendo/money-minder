@@ -25,7 +25,7 @@ export class LedgerRefreshService {
     const results = await Promise.allSettled([
       this.transactionsStore.refresh(),
       this.accountsStore.updateAccounts(),
-      this.creditCardsStore.refresh(),
+      this.creditCardsStore.updateCreditCards(),
       this.financialSummaryStore.updateFinancialSummary(),
       this.cashFlowStore.updateCashFlow(),
       this.categoriesStore.updateCategories(),

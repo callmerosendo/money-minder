@@ -191,7 +191,7 @@ export default class TransfersComponent {
     const results = await Promise.allSettled([
       this.store.refresh(),
       this.accountsStore.updateAccounts(),
-      this.creditCardsStore.refresh(),
+      this.creditCardsStore.updateCreditCards(),
       this.transactionsStore.refresh(),
       this.financialSummaryStore.updateFinancialSummary(),
       this.cashFlowStore.updateCashFlow(),

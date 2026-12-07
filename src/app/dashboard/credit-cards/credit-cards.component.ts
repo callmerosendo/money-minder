@@ -3,10 +3,14 @@ import { Component, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
-import type { CreditCardAccount, CreditCardPurchasesSummary, Transaction } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
-import { CreditCardsStore } from "@app/store";
-import { extractApiErrorMessage } from "@app/utils";
+import type {
+  CreditCardAccount,
+  CreditCardPurchasesSummary,
+  Transaction,
+} from "@app/models/API_RESPONSES.model";
+import { AlertService } from "@app/services/alert.service";
+import { CreditCardsStore } from "@app/store/credit-cards.store";
+import { extractApiErrorMessage } from "@app/utils/api-error";
 
 import { ModalDeleteCcComponent } from "./modal-delete-cc";
 
@@ -30,7 +34,6 @@ interface TemplateFormCC {
   templateUrl: "./credit-cards.component.html",
 })
 export default class CreditCardsComponent {
-  private readonly formSubmit = inject(FormSubmitService);
   readonly store = inject(CreditCardsStore);
   readonly alertService = inject(AlertService);
 
@@ -89,16 +92,13 @@ export default class CreditCardsComponent {
   }
 
   deleteCard(id: string): void {
-    this.formSubmit.deleteCreditCard(id).subscribe({
-      next: () => {
-        this.store.deleteCreditCard(id);
-        this.closeModalDelete();
-      },
-      error: (error: unknown) => {
-        this.handleError(error, "delete", "No se pudo eliminar la tarjeta.");
-        this.closeModalDelete();
-      },
-    });
+    try {
+      this.store.removeCreditCard(id);
+      this.closeModalDelete();
+    } catch (e) {
+      this.handleError(e, "delete", "No se pudo eliminar la tarjeta.");
+      this.closeModalDelete();
+    }
   }
 
   onSubmit(): void {
@@ -109,29 +109,19 @@ export default class CreditCardsComponent {
 
     const values = this.formData.getRawValue();
 
-    this.formSubmit
-      .creditCardSubmit({
+    try {
+      this.store.createCreditCard({
         name: values.name,
         last4: values.last4 || undefined,
         creditLimit: values.creditLimit,
         statementDay: values.statementDay,
         dueDay: values.dueDay,
-      })
-      .subscribe({
-        next: (card) => {
-          this.alertService.showSuccess({ feature: "creditCard", action: "create" });
-          this.store.addCreditCard(card);
-          void this.store.updatePurchases();
-          this.formData.reset({
-            name: "",
-            last4: "",
-            creditLimit: 0,
-            statementDay: 0,
-            dueDay: 0,
-          });
-        },
-        error: (error: unknown) => this.handleError(error, "create"),
       });
+      this.alertService.showSuccess({ feature: "creditCard", action: "create" });
+      this.formData.reset();
+    } catch (e) {
+      this.handleError(e, "create", "No se pudo crear la cuenta");
+    }
   }
 
   private handleInvalidForm(): void {
