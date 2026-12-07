@@ -10,7 +10,7 @@ import type {
   UpdateReminderPayload,
 } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
-import { RemindersStore } from "@app/store";
+import { RemindersStore } from "@app/store/reminders.store";
 
 import { ReminderDeleteComponent } from "./reminder-delete";
 import { ReminderEditComponent } from "./reminder-edit";

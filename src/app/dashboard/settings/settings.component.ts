@@ -4,7 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angula
 import { ThemeToggleComponent } from "@app/core/theme-toggle";
 import type { Category, CategoryType } from "@app/models";
 import { AlertService } from "@app/services/alert.service";
-import { TransactionCategoriesStore } from "@app/store";
+import { TransactionCategoriesStore } from "@app/store/transaction-categories.store";
 
 @Component({
   selector: "app-settings",

@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
 import type { CreateLoanPaymentPayload, LoanListItem, UpdateLoanPaymentPayload } from "@app/models";
-import { LoansStore } from "@app/store";
+import { LoansStore } from "@app/store/loans.store";
 
 @Injectable()
 export class LoansStateService {

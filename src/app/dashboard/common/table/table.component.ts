@@ -11,12 +11,10 @@ import {
 
 import type { Account, Transaction, UpdateTransactionPayload } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
-import {
-  AccountsStore,
-  LedgerRefreshService,
-  TransactionCategoriesStore,
-  TransactionsStore,
-} from "@app/store";
+import { AccountsStore } from "@app/store/accounts.store";
+import { LedgerRefreshService } from "@app/store/ledger-refresh.service";
+import { TransactionCategoriesStore } from "@app/store/transaction-categories.store";
+import { TransactionsStore } from "@app/store/transactions.store";
 import { extractApiErrorMessage } from "@app/utils";
 
 import { ModalDeleteTransactionComponent } from "./modal-delete-transaction/modal-delete-transaction.component";

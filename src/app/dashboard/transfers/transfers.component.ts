@@ -7,14 +7,12 @@ import { SubmitBttnComponent } from "@app/core";
 import type { AccountType } from "@app/models";
 import { AlertService } from "@app/services/alert.service";
 import { FormSubmitService } from "@app/services/form-submit.service";
-import {
-  AccountsStore,
-  CashFlowStore,
-  CreditCardsStore,
-  FinancialSummaryStore,
-  TransactionsStore,
-  TransfersStore,
-} from "@app/store";
+import { AccountsStore } from "@app/store/accounts.store";
+import { CashFlowStore } from "@app/store/cash-flow.store";
+import { CreditCardsStore } from "@app/store/credit-cards.store";
+import { FinancialSummaryStore } from "@app/store/financial-summary.store";
+import { TransactionsStore } from "@app/store/transactions.store";
+import { TransfersStore } from "@app/store/transfers.store";
 import {
   extractApiErrorMessage,
   isValidNonNegativeMoney,

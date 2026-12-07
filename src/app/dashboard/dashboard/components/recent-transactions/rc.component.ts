@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, inject } from "@angular/core";
 
-import { TransactionsStore } from "@app/store";
+import { TransactionsStore } from "@app/store/transactions.store";
 
 @Component({
   selector: "app-recent-transactions",

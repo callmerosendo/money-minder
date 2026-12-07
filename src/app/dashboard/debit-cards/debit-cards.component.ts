@@ -5,7 +5,8 @@ import { RouterLink } from "@angular/router";
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import type { DebitCard } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
-import { AccountsStore, DebitCardsStore } from "@app/store";
+import { AccountsStore } from "@app/store/accounts.store";
+import { DebitCardsStore } from "@app/store/debit-cards.store";
 import { extractApiErrorMessage } from "@app/utils";
 
 interface DebitCardForm {
