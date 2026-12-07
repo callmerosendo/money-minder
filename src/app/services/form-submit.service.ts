@@ -33,6 +33,7 @@ import type {
   TransferTransaction,
   UpdateAccountPayload,
   UpdateCategoryPayload,
+  UpdateDebitCardPayload,
   UpdateLoanPaymentPayload,
   UpdateReminderPayload,
   UpdateSavingPayload,
@@ -248,6 +249,11 @@ export class FormSubmitService {
   deleteDebitCard(id: string): Observable<DeleteDebitCardResponse> {
     const url = `${API_BASE_URL}/debit-cards/${id}`;
     return this.http.delete<DeleteDebitCardResponse>(url).pipe(catchError(this.handleError));
+  }
+
+  updateDebitCard(id: string, payload: UpdateDebitCardPayload): Observable<DebitCard> {
+    const url = `${API_BASE_URL}/debit-cards/${id}`;
+    return this.http.patch<DebitCard>(url, payload).pipe(catchError(this.handleError));
   }
 
   creditCardSubmit(payload: CreateCreditCardPayload): Observable<CreditCardAccount> {

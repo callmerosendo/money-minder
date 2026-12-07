@@ -3,11 +3,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angula
 import { RouterLink } from "@angular/router";
 
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
-import type { DebitCard } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
+import type { DebitCard } from "@app/models/API_RESPONSES.model";
+import { AlertService } from "@app/services/alert.service";
 import { AccountsStore } from "@app/store/accounts.store";
 import { DebitCardsStore } from "@app/store/debit-cards.store";
-import { extractApiErrorMessage } from "@app/utils";
+import { extractApiErrorMessage } from "@app/utils/api-error";
 
 interface DebitCardForm {
   accountId: FormControl<string>;
@@ -21,7 +21,6 @@ interface DebitCardForm {
   templateUrl: "./debit-cards.component.html",
 })
 export default class DebitCardsComponent {
-  private readonly formSubmit = inject(FormSubmitService);
   private readonly accountsStore = inject(AccountsStore);
   readonly store = inject(DebitCardsStore);
   readonly alertService = inject(AlertService);
@@ -69,23 +68,17 @@ export default class DebitCardsComponent {
 
     const values = this.formData.getRawValue();
 
-    this.formSubmit
-      .debitCardSubmit({
+    try {
+      this.store.createDebitCard({
         accountId: values.accountId,
-        name: values.name.trim(),
-        last4: values.last4 || undefined,
-      })
-      .subscribe({
-        next: (card) => {
-          this.store.addDebitCard(card);
-          this.alertService.showSuccess({ feature: "debitCard", action: "create" });
-          this.resetForm();
-          void this.store.refresh().catch((error) => {
-            console.error("Error refreshing debit cards:", error);
-          });
-        },
-        error: (error: unknown) => this.handleError(error, "No se pudo agregar la tarjeta."),
+        name: values.name,
+        last4: values.last4,
       });
+      this.alertService.showSuccess({ feature: "debitCard", action: "create" });
+      this.resetForm();
+    } catch (e) {
+      this.handleError(e, "No se pudo agregar la tarjeta.");
+    }
   }
 
   openDelete(card: DebitCard): void {
@@ -110,17 +103,14 @@ export default class DebitCardsComponent {
 
     if (!card) return;
 
-    this.formSubmit.deleteDebitCard(card.id).subscribe({
-      next: () => {
-        this.store.removeDebitCard(card.id);
-        this.closeDelete();
-        this.alertService.showSuccess({ feature: "debitCard", action: "delete" });
-      },
-      error: (error: unknown) => {
-        this.closeDelete();
-        this.handleError(error, "No se pudo eliminar la tarjeta.", "delete");
-      },
-    });
+    try {
+      this.store.removeDebitCard(card.id);
+      this.alertService.showSuccess({ feature: "debitCard", action: "delete" });
+      this.closeDelete();
+    } catch (e) {
+      this.handleError(e, "No se pudo eliminar la tarjeta.", "delete");
+      this.closeDelete();
+    }
   }
 
   private handleInvalidForm(): void {
