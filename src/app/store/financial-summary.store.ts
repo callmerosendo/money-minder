@@ -2,53 +2,53 @@ import { InjectionToken, inject } from "@angular/core";
 import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
 
-import type { SpecialsFinancialSummaryYearly } from "@app/models";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
+import type { SpecialsFinancialSummaryYearly } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 
 type FinancialSummaryState = {
-  financialSummary: SpecialsFinancialSummaryYearly;
+  financialSummary: SpecialsFinancialSummaryYearly | null;
+  loading: boolean;
+  error: string | null;
 };
 
-const buildInitialState = (): FinancialSummaryState => ({
-  financialSummary: {
-    year: new Date().getFullYear(),
-    totalEntries: "0.00",
-    totalExits: "0.00",
-    netBalance: "0.00",
+const initialState: FinancialSummaryState = {
+  financialSummary: null,
+  loading: false,
+  error: null,
+};
+
+export const FINANCIAL_SUMMARY_STATE = new InjectionToken<FinancialSummaryState>(
+  "FinancialSummaryState",
+  {
+    factory: () => initialState,
   },
-});
-
-const initialState = buildInitialState();
-
-const FINANCIAL_SUMMARY_STATE = new InjectionToken<FinancialSummaryState>("FinancialSummaryState", {
-  factory: () => buildInitialState(),
-});
+);
 
 export const FinancialSummaryStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(FINANCIAL_SUMMARY_STATE)),
-  withMethods((store, apiCallsService = inject(ApiCallsService)) => ({
-    deleteFinancialSummary(): void {
-      patchState(store, { financialSummary: initialState.financialSummary });
-    },
+  withMethods((store, api = inject(ApiCallsService)) => ({
+    clearFinancialSummary: () => patchState(store, { financialSummary: null, error: null }),
 
     async updateFinancialSummary(): Promise<void> {
-      const financialSummary = await firstValueFrom(apiCallsService.getFinancialSummary());
-      patchState(store, { financialSummary });
+      patchState(store, { loading: true, error: null });
+      try {
+        const financialSummary = await firstValueFrom(api.getFinancialSummary());
+        patchState(store, { financialSummary: financialSummary ?? null, loading: false });
+      } catch (e) {
+        console.error("Error fetching financial summary:", e);
+        patchState(store, {
+          financialSummary: null,
+          loading: false,
+          error: "load_failed",
+        });
+      }
     },
   })),
   withHooks({
-    async onInit(store, apiCallsService = inject(ApiCallsService)) {
-      if (!isBrowserPlatform()) return;
-
-      try {
-        const financialSummary = await firstValueFrom(apiCallsService.getFinancialSummary());
-        patchState(store, { financialSummary });
-      } catch (error) {
-        console.error("Error fetching financial summary:", error);
-        patchState(store, { financialSummary: initialState.financialSummary });
-      }
+    onInit(store) {
+      if (isBrowserPlatform()) void store.updateFinancialSummary();
     },
   }),
 );
