@@ -38,7 +38,7 @@ const initialState: DebitCardsState = {
   saving: false,
 };
 
-const DEBIT_CARDS_STATE = new InjectionToken<DebitCardsState>("DebitCardsState", {
+export const DEBIT_CARDS_STATE = new InjectionToken<DebitCardsState>("DebitCardsState", {
   factory: () => initialState,
 });
 
@@ -89,7 +89,7 @@ export const DebitCardsStore = signalStore(
   })),
   withHooks({
     onInit(store) {
-      if (!isBrowserPlatform()) void store.updateDebitCards();
+      if (isBrowserPlatform()) void store.updateDebitCards();
     },
   }),
 );

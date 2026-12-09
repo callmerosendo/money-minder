@@ -22,7 +22,7 @@ const initialState: CategoriesState = {
   saving: false,
 };
 
-const CATEGORIES_STATE = new InjectionToken<CategoriesState>("CategoriesState", {
+export const CATEGORIES_STATE = new InjectionToken<CategoriesState>("CategoriesState", {
   factory: () => initialState,
 });
 

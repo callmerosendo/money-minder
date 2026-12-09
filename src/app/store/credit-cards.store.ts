@@ -42,7 +42,7 @@ const initialState: CreditCardsState = {
   saving: false,
 };
 
-const CREDIT_CARDS_STATE = new InjectionToken<CreditCardsState>("CreditCardsState", {
+export const CREDIT_CARDS_STATE = new InjectionToken<CreditCardsState>("CreditCardsState", {
   factory: () => initialState,
 });
 
