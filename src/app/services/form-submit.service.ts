@@ -34,6 +34,7 @@ import type {
   UpdateAccountPayload,
   UpdateCategoryPayload,
   UpdateDebitCardPayload,
+  UpdateLoanPayload,
   UpdateLoanPaymentPayload,
   UpdateReminderPayload,
   UpdateSavingPayload,
@@ -285,6 +286,11 @@ export class FormSubmitService {
   ): Observable<LoanPaymentRecord> {
     const url = `${API_BASE_URL}/loans/${loanId}/payments/${paymentId}`;
     return this.http.patch<LoanPaymentRecord>(url, payload).pipe(catchError(this.handleError));
+  }
+
+  updateLoan(loanId: string, payload: UpdateLoanPayload): Observable<LoanRecord> {
+    const url = `${API_BASE_URL}/loans/${loanId}`;
+    return this.http.patch<LoanRecord>(url, payload).pipe(catchError(this.handleError));
   }
 
   /**

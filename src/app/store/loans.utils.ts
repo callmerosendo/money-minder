@@ -1,8 +1,14 @@
 import type {
   CreateLoanPaymentPayload,
-  LoanPaymentHistoryItem,
   UpdateLoanPaymentPayload,
-} from "@app/models";
+} from "@app/models/API_REQUESTS.model";
+import type {
+  LoanListItem,
+  LoanPaymentHistoryItem,
+  LoanPaymentRecord,
+  LoanRecord,
+} from "@app/models/API_RESPONSES.model";
+import { moneyToNumber } from "@app/utils/money";
 
 /**
  * Updates a specific payment within a list of payments.
@@ -64,3 +70,38 @@ export const addNewPayment = (
 
   return updatedPayments;
 };
+
+export const addPaymentToHistory = (
+  payments: LoanPaymentHistoryItem[],
+  payment: LoanPaymentHistoryItem,
+): LoanPaymentHistoryItem[] =>
+  [payment, ...payments].sort((a, b) => b.paidAt.localeCompare(a.paidAt)).slice(0, 5);
+
+export const toLoanListItem = (r: LoanRecord): LoanListItem => ({
+  id: r.id,
+  name: r.name,
+  direction: r.direction,
+  principal: Number(r.principal),
+  interestRate: Number(r.interest_rate),
+  startDate: r.start_date.slice(0, 10),
+  dueDate: r.due_date ? r.due_date.slice(0, 10) : null,
+  status: r.status,
+  totalPaid: 0,
+  remaining: Number(r.principal),
+  lastFivePayments: [],
+});
+
+export const toPaymentHistoryItem = (r: LoanPaymentRecord): LoanPaymentHistoryItem => ({
+  id: r.id,
+  amount: moneyToNumber(r.amount),
+  paidAt: r.paid_at,
+  note: r.note ?? null,
+});
+
+export const replacePaymentInHistory = (
+  payments: LoanPaymentHistoryItem[],
+  payment: LoanPaymentHistoryItem,
+): LoanPaymentHistoryItem[] =>
+  payments
+    .map((p) => (p.id === payment.id ? payment : p))
+    .sort((a, b) => b.paidAt.localeCompare(a.paidAt));

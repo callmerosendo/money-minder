@@ -1,19 +1,48 @@
-import { InjectionToken, inject } from "@angular/core";
-import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
+import { InjectionToken, computed, inject } from "@angular/core";
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from "@ngrx/signals";
+import {
+  prependEntity,
+  removeAllEntities,
+  setAllEntities,
+  updateEntity,
+  withEntities,
+} from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
 
-import type { CreateLoanPaymentPayload, LoanListItem, UpdateLoanPaymentPayload } from "@app/models";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
+import type {
+  CreateLoanPayload,
+  CreateLoanPaymentPayload,
+  UpdateLoanPaymentPayload,
+} from "@app/models/API_REQUESTS.model";
+import type { LoanListItem } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 
-import { addNewPayment, calculatePaymentDifference, updateSpecificPayment } from "./loans.utils";
+import {
+  addPaymentToHistory,
+  replacePaymentInHistory,
+  toLoanListItem,
+  toPaymentHistoryItem,
+} from "./loans.utils";
 
 type LoansState = {
-  loans: LoanListItem[];
+  loading: boolean;
+  error: string | null;
+  saving: boolean;
 };
 
 const initialState: LoansState = {
-  loans: [],
+  loading: false,
+  error: null,
+  saving: false,
 };
 
 const LOANS_STATE = new InjectionToken<LoansState>("LoansState", {
@@ -23,73 +52,85 @@ const LOANS_STATE = new InjectionToken<LoansState>("LoansState", {
 export const LoansStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(LOANS_STATE)),
-  withMethods((store, apiCallsService = inject(ApiCallsService)) => ({
-    clearLoans(): void {
-      patchState(store, { loans: initialState.loans });
-    },
+  withEntities<LoanListItem>(),
+  withComputed(({ entities }) => ({ loans: computed(() => entities()) })),
+  withMethods((store, api = inject(ApiCallsService), formSubmit = inject(FormSubmitService)) => ({
+    clearLoans: () => patchState(store, removeAllEntities(), { error: null }),
 
     async updateLoans(): Promise<void> {
-      const loans = await firstValueFrom(apiCallsService.getLoans());
-      patchState(store, { loans });
+      patchState(store, { loading: true });
+      try {
+        const loans = await firstValueFrom(api.getLoans());
+        patchState(store, setAllEntities(loans), { loading: false });
+      } catch (e) {
+        console.error("Error fetching loans:", e);
+        patchState(store, removeAllEntities(), { loading: false, error: "load_failed" });
+      }
     },
 
-    addLoan(newLoan: LoanListItem): void {
-      patchState(store, {
-        loans: [newLoan, ...store.loans()],
-      });
+    async createLoan(payload: CreateLoanPayload): Promise<LoanListItem> {
+      patchState(store, { saving: true });
+      try {
+        const record = await firstValueFrom(formSubmit.addLoan(payload));
+        const loan = toLoanListItem(record);
+        patchState(store, prependEntity(loan));
+        return loan;
+      } finally {
+        patchState(store, { saving: false });
+      }
     },
 
-    updatePayment(loanId: string, paymentId: string, payment: UpdateLoanPaymentPayload): void {
-      patchState(store, {
-        loans: store.loans().map((loan) => {
-          if (loan.id !== loanId) return loan;
+    async updatePayment(
+      id: string,
+      paymentId: string,
+      payload: UpdateLoanPaymentPayload,
+    ): Promise<void> {
+      const record = await firstValueFrom(formSubmit.editPayment(id, paymentId, payload));
+      const payment = toPaymentHistoryItem(record);
 
-          const originalPayment = loan.lastFivePayments.find((item) => item.id === paymentId);
+      patchState(
+        store,
+        updateEntity({
+          id,
+          changes: (loan) => {
+            const original = loan.lastFivePayments.find((p) => p.id === paymentId);
+            if (!original) return {};
 
-          if (!originalPayment) return loan;
-
-          const nextAmount = payment.amount ?? originalPayment.amount;
-          const difference = calculatePaymentDifference(originalPayment.amount, nextAmount);
-          const totalPaid = loan.totalPaid + difference;
-
-          return {
-            ...loan,
-            lastFivePayments: updateSpecificPayment(loan.lastFivePayments, paymentId, payment),
-            totalPaid,
-            remaining: Math.max(0, loan.principal - totalPaid),
-          };
+            const totalPaid =
+              Math.round((loan.totalPaid - original.amount + payment.amount) * 100) / 100;
+            return {
+              totalPaid,
+              remaining: Math.max(0, loan.principal - totalPaid),
+              lastFivePayments: replacePaymentInHistory(loan.lastFivePayments, payment),
+            };
+          },
         }),
-      });
+      );
     },
 
-    addPayment(loanId: string, payment: CreateLoanPaymentPayload): void {
-      patchState(store, {
-        loans: store.loans().map((loan) => {
-          if (loan.id !== loanId) return loan;
+    async addPayment(id: string, payload: CreateLoanPaymentPayload): Promise<void> {
+      const record = await firstValueFrom(formSubmit.addPayment(id, payload));
+      const payment = toPaymentHistoryItem(record);
 
-          const totalPaid = loan.totalPaid + payment.amount;
-
-          return {
-            ...loan,
-            lastFivePayments: addNewPayment(loan.lastFivePayments, payment),
-            totalPaid,
-            remaining: Math.max(0, loan.principal - totalPaid),
-          };
+      patchState(
+        store,
+        updateEntity({
+          id,
+          changes: (loan) => {
+            const totalPaid = loan.totalPaid + payment.amount;
+            return {
+              totalPaid,
+              remaining: Math.max(0, loan.principal - totalPaid),
+              lastFivePayments: addPaymentToHistory(loan.lastFivePayments, payment),
+            };
+          },
         }),
-      });
+      );
     },
   })),
   withHooks({
-    async onInit(store, apiCallsService = inject(ApiCallsService)) {
-      if (!isBrowserPlatform()) return;
-
-      try {
-        const loans = await firstValueFrom(apiCallsService.getLoans());
-        patchState(store, { loans });
-      } catch (error) {
-        console.error("Error fetching Loans:", error);
-        patchState(store, { loans: initialState.loans });
-      }
+    onInit(store) {
+      if (isBrowserPlatform()) void store.updateLoans();
     },
   }),
 );

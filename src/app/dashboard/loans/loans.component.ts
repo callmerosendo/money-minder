@@ -3,14 +3,13 @@ import { Component, type Signal, computed, inject } from "@angular/core";
 import { type FormGroup, ReactiveFormsModule } from "@angular/forms";
 
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
-import type { LoanDirection, LoanPaymentHistoryItem, UpdateLoanPaymentPayload } from "@app/models";
-import {
-  AlertService,
-  LoansFormService,
-  LoansStateService,
-  PaymentStateService,
-  FormSubmitService,
-} from "@app/services";
+import type { UpdateLoanPaymentPayload } from "@app/models/API_REQUESTS.model";
+import type { LoanDirection, LoanPaymentHistoryItem } from "@app/models/API_RESPONSES.model";
+import { AlertService } from "@app/services/alert.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
+import { LoansFormService } from "@app/services/loans-form.service";
+import { LoansStateService } from "@app/services/loans-state.service";
+import { PaymentStateService } from "@app/services/payment-state.service";
 
 @Component({
   selector: "app-loans",
@@ -39,13 +38,19 @@ export default class LoansComponent {
   handleAddLoan(): void {
     if (this.addLoanForm().invalid) return;
 
+    try {
+      this.loansState.addLoan(this.loansForm.getLoanFormData(this.addLoanForm()));
+      this.alertService.showSuccess({ feature: "loan", action: "create" });
+      this.loansState.updateLoans();
+      this.loansForm.resetForm(this.addLoanForm());
+    } catch {
+      this.alertService.showError({ feature: "loan", action: "create" });
+    }
+
     this.formSubmit.addLoan(this.loansForm.getLoanFormData(this.addLoanForm())).subscribe({
       next: () => {
-        this.alertService.showSuccess({ feature: "loan", action: "create" });
         // The create endpoint returns the raw record; refetch so the list has
         // the computed totals and payments.
-        this.loansState.updateLoans();
-        this.loansForm.resetForm(this.addLoanForm());
       },
       error: () => this.alertService.showError({ feature: "loan", action: "create" }),
     });
