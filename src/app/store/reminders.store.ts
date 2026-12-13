@@ -1,63 +1,90 @@
-import { inject, InjectionToken } from "@angular/core";
-import { patchState, signalStore, withHooks, withMethods, withState } from "@ngrx/signals";
-import { withEntities } from "@ngrx/signals/entities";
+import { computed, inject, InjectionToken } from "@angular/core";
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from "@ngrx/signals";
+import {
+  prependEntity,
+  removeAllEntities,
+  removeEntity,
+  setAllEntities,
+  updateEntity,
+  withEntities,
+} from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
 
-import type { Reminder } from "@app/models";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
+import type { CreateReminderPayload, UpdateReminderPayload } from "@app/models/API_REQUESTS.model";
+import type { Reminder } from "@app/models/API_RESPONSES.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 
-type RemindersState = {
-  reminders: Reminder[];
-};
+type RemindersState = { loading: boolean; error: string | null; saving: boolean };
 
 const initialState: RemindersState = {
-  reminders: [],
+  loading: false,
+  error: null,
+  saving: false,
 };
 
-const REMINDERS_STATE = new InjectionToken("RemindersState", {
+export const REMINDERS_STATE = new InjectionToken("RemindersState", {
   factory: () => initialState,
 });
 
 export const RemindersStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(REMINDERS_STATE)),
-  withEntities<RemindersState>(),
-  withMethods((store, apiCallsService = inject(ApiCallsService)) => ({
-    clearReminders(): void {
-      patchState(store, { reminders: initialState.reminders });
+  withEntities<Reminder>(),
+  withComputed(({ entities }) => ({
+    reminders: computed(() => [...entities()].sort((a, b) => a.due_at.localeCompare(b.due_at))),
+  })),
+  withMethods((store, api = inject(ApiCallsService), formSubmit = inject(FormSubmitService)) => ({
+    clearReminders: () => patchState(store, removeAllEntities(), { error: null }),
+
+    async createReminder(payload: CreateReminderPayload): Promise<Reminder> {
+      patchState(store, { saving: true });
+      try {
+        const reminder = await firstValueFrom(formSubmit.reminderSubmit(payload));
+        patchState(store, prependEntity(reminder));
+        return reminder;
+      } finally {
+        patchState(store, { saving: false });
+      }
+    },
+
+    async updateReminder(id: string, payload: UpdateReminderPayload): Promise<void> {
+      patchState(store, { saving: true });
+      try {
+        const reminder = await firstValueFrom(formSubmit.editReminder(id, payload));
+        patchState(store, updateEntity({ id: reminder.id, changes: reminder }));
+      } finally {
+        patchState(store, { saving: false });
+      }
+    },
+
+    async removeReminder(id: string): Promise<void> {
+      await firstValueFrom(formSubmit.deleteReminder(id));
+      patchState(store, removeEntity(id));
     },
 
     async updateReminders(): Promise<void> {
-      const reminders = await firstValueFrom(apiCallsService.getReminders());
-      patchState(store, { reminders });
-    },
-
-    addReminder(reminder: Reminder): void {
-      patchState(store, { reminders: [reminder, ...store.reminders()] });
-    },
-
-    editReminder(reminder: Reminder): void {
-      patchState(store, {
-        reminders: store.reminders().map((r) => (r.id === reminder.id ? { ...r, ...reminder } : r)),
-      });
-    },
-
-    removeReminder(id: string): void {
-      patchState(store, { reminders: store.reminders().filter((reminder) => reminder.id !== id) });
+      patchState(store, { loading: true, error: null });
+      try {
+        const reminders = await firstValueFrom(api.getReminders());
+        patchState(store, setAllEntities(reminders), { loading: false });
+      } catch (e) {
+        console.error("Error fetching reminders:", e);
+        patchState(store, removeAllEntities(), { loading: false, error: "load_failed" });
+      }
     },
   })),
   withHooks({
-    async onInit(store, apiCallsService = inject(ApiCallsService)) {
-      if (!isBrowserPlatform()) return;
-
-      try {
-        const reminders = await firstValueFrom(apiCallsService.getReminders());
-        patchState(store, { reminders });
-      } catch (error) {
-        console.error("Error fetching reminders:", error);
-        patchState(store, { reminders: initialState.reminders });
-      }
+    onInit(store) {
+      if (isBrowserPlatform()) void store.updateReminders();
     },
   }),
 );

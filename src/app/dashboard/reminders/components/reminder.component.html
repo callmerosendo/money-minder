@@ -75,26 +75,26 @@
           [status]="reminder.status"
         >
           <div class="flex shrink-0 flex-col gap-2">
-            <button type="button" (click)="openReminderEdit(reminder)" class="btn btn--quiet">
+            <button type="button" (click)="openModal('edit', reminder)" class="btn btn--quiet">
               Editar
             </button>
-            <button type="button" (click)="openReminderDelete(reminder)" class="btn btn--quiet">
+            <button type="button" (click)="openModal('delete', reminder)" class="btn btn--quiet">
               Eliminar
             </button>
           </div>
         </app-reminders-card>
       }
-      @if (isReminderEditOpen()) {
+      @if (modal()?.kind === "edit") {
         <app-reminder-edit
-          [reminder]="selectedReminder!"
-          (closeModal)="onCloseModal()"
+          [reminder]="modal()?.reminder!"
+          (closeModal)="closeModal()"
           (save)="onSave($event)"
         />
       }
-      @if (isReminderDeleteOpen()) {
+      @if (modal()?.kind === "delete") {
         <app-reminder-delete
-          [reminder]="selectedReminder!"
-          (close)="closeReminderDelete()"
+          [reminder]="modal()?.reminder!"
+          (close)="closeModal()"
           (delete)="onDelete($event)"
         />
       }

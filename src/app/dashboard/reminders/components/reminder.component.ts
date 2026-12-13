@@ -5,15 +5,24 @@ import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component
 import { RemindersCardComponent } from "@app/dashboard/common/reminders-card/reminders-card.component";
 import type {
   CreateReminderPayload,
-  Reminder,
   ReminderRecurrence,
   UpdateReminderPayload,
-} from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
+} from "@app/models/API_REQUESTS.model";
+import type { Reminder } from "@app/models/API_RESPONSES.model";
+import { AlertService } from "@app/services/alert.service";
 import { RemindersStore } from "@app/store/reminders.store";
 
 import { ReminderDeleteComponent } from "./reminder-delete";
 import { ReminderEditComponent } from "./reminder-edit";
+
+const emptyForm = (): CreateReminderPayload => ({
+  title: "",
+  amount: undefined,
+  dueAt: "",
+  recurrence: "none",
+});
+
+type ModalState = { kind: "edit" | "delete"; reminder: Reminder } | null;
 
 @Component({
   selector: "app-reminder",
@@ -27,85 +36,52 @@ import { ReminderEditComponent } from "./reminder-edit";
   ],
 })
 export default class RemindersComponent {
-  private readonly formSubmit = inject(FormSubmitService);
+  private readonly alertService = inject(AlertService);
   readonly store = inject(RemindersStore);
-  selectedReminder: Reminder | null = null;
-  isReminderEditOpen = signal<boolean>(false);
-  isReminderDeleteOpen = signal<boolean>(false);
-  reminders = this.store.reminders;
-  readonly alertService = inject(AlertService);
+
+  readonly reminders = this.store.reminders;
   readonly recurrenceOptions: ReminderRecurrence[] = ["none", "monthly", "yearly"];
-  formReminder: CreateReminderPayload = {
-    title: "",
-    amount: undefined,
-    dueAt: "",
-    recurrence: "none",
-  };
+  readonly modal = signal<ModalState>(null);
+  formReminder = emptyForm();
 
-  onNewReminderSubmit() {
-    this.formSubmit.reminderSubmit(this.formReminder).subscribe({
-      next: (reminder) => {
-        this.alertService.showSuccess({ feature: "reminder", action: "create" });
-        this.store.addReminder(reminder);
-        this.formReminder = {
-          title: "",
-          amount: undefined,
-          dueAt: "",
-          recurrence: "none",
-        };
-      },
-      error: () => {
-        this.alertService.showError({ feature: "reminder", action: "create" });
-      },
-    });
+  openModal(kind: "edit" | "delete", reminder: Reminder) {
+    this.modal.set({ kind, reminder });
   }
 
-  onCloseModal() {
-    this.isReminderEditOpen.set(false);
-    this.selectedReminder = null;
+  closeModal() {
+    this.modal.set(null);
   }
 
-  openReminderEdit(reminder: Reminder) {
-    this.selectedReminder = reminder;
-    this.isReminderEditOpen.set(true);
+  async onNewReminderSubmit() {
+    if (this.store.saving()) return;
+    try {
+      await this.store.createReminder(this.formReminder);
+      this.formReminder = emptyForm();
+      this.alertService.showSuccess({ feature: "reminder", action: "create" });
+    } catch {
+      this.alertService.showError({ feature: "reminder", action: "create" });
+    }
   }
 
-  openReminderDelete(reminder: Reminder) {
-    this.selectedReminder = reminder;
-    this.isReminderDeleteOpen.set(true);
+  async onSave(payload: UpdateReminderPayload) {
+    const id = this.modal()?.reminder.id;
+    if (!id) return;
+    try {
+      await this.store.updateReminder(id, payload);
+      this.closeModal();
+      this.alertService.showInfo({ feature: "reminder", action: "update" });
+    } catch {
+      this.alertService.showError({ feature: "reminder", action: "update" });
+    }
   }
 
-  closeReminderDelete() {
-    this.isReminderDeleteOpen.set(false);
-    this.selectedReminder = null;
-  }
-
-  onDelete(id: string) {
-    this.formSubmit.deleteReminder(id).subscribe({
-      next: () => {
-        this.closeReminderDelete();
-        this.store.removeReminder(id);
-        this.alertService.showInfo({ feature: "reminder", action: "delete" });
-      },
-      error: () => {
-        this.alertService.showError({ feature: "reminder", action: "delete" });
-      },
-    });
-  }
-
-  onSave(editReminder: UpdateReminderPayload) {
-    const reminderId = this.selectedReminder?.id;
-    if (!reminderId) return;
-
-    this.formSubmit.editReminder(reminderId, editReminder).subscribe({
-      next: (reminder) => {
-        this.alertService.showInfo({ feature: "reminder", action: "update" });
-        this.onCloseModal();
-        this.store.editReminder(reminder);
-      },
-      error: () => {
-        this.alertService.showError({ feature: "reminder", action: "update" });
-      },
-    });
+  async onDelete(id: string) {
+    try {
+      await this.store.removeReminder(id);
+      this.closeModal();
+      this.alertService.showInfo({ feature: "reminder", action: "delete" });
+    } catch {
+      this.alertService.showError({ feature: "reminder", action: "delete" });
+    }
   }
 }
