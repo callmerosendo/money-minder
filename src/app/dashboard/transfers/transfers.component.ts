@@ -190,7 +190,7 @@ export default class TransfersComponent {
       this.store.refresh(),
       this.accountsStore.updateAccounts(),
       this.creditCardsStore.updateCreditCards(),
-      this.transactionsStore.refresh(),
+      this.transactionsStore.updateTransactions(),
       this.financialSummaryStore.updateFinancialSummary(),
       this.cashFlowStore.updateCashFlow(),
     ]);
