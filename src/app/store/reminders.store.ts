@@ -31,7 +31,7 @@ const initialState: RemindersState = {
   saving: false,
 };
 
-export const REMINDERS_STATE = new InjectionToken("RemindersState", {
+export const REMINDERS_STATE = new InjectionToken<RemindersState>("RemindersState", {
   factory: () => initialState,
 });
 
