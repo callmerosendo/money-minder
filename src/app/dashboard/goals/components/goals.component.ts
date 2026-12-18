@@ -1,14 +1,24 @@
-import { Component, type OnInit, inject, signal } from "@angular/core";
+import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 
-import { NotLoggedComponent, SubmitBttnComponent } from "@app/core";
-import type { CreateSavingPayload, Saving, UpdateSavingPayload } from "@app/models";
-import { AlertService, AuthCacheService, FormSubmitService } from "@app/services";
-import { GoalModalDeleteComponent } from "./goal-modal-delete";
-import { GoalModalEditComponent } from "./goal-modal-edit";
-import { SavingsStore } from "@app/store";
+import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
 import { SavingsCardComponent } from "@app/dashboard/common/savings-card/savings-card.component";
+import type { CreateSavingPayload, UpdateSavingPayload } from "@app/models/API_REQUESTS.model";
+import type { Saving } from "@app/models/API_RESPONSES.model";
+import { AlertService } from "@app/services/alert.service";
+import { SavingsStore } from "@app/store/savings.store";
+
+import { GoalModalDeleteComponent } from "./goal-modal-delete/gmd.component";
+import { GoalModalEditComponent } from "./goal-modal-edit/gme.component";
+
+const emptyForm = (): CreateSavingPayload => ({
+  name: "",
+  targetAmount: 0,
+  currentAmount: 0,
+  targetDate: "",
+});
+
+type ModalState = { kind: "edit" | "delete"; saving: Saving } | null;
 
 @Component({
   selector: "app-goals",
@@ -18,103 +28,59 @@ import { SavingsCardComponent } from "@app/dashboard/common/savings-card/savings
     GoalModalEditComponent,
     GoalModalDeleteComponent,
     SubmitBttnComponent,
-    NotLoggedComponent,
     SavingsCardComponent,
   ],
 })
-export default class GoalsComponent implements OnInit {
-  formData: CreateSavingPayload = {
-    name: "",
-    targetAmount: 0,
-    currentAmount: 0,
-    targetDate: "",
-  };
-  isModalEditOpen = signal<boolean>(false);
-  isModalDeleteOpen = signal<boolean>(false);
-  selectedSaving: Saving | null = null;
-  private readonly formSubmit;
-  private readonly title;
-  private readonly authCache;
-  isLogged;
+export default class GoalsComponent {
+  private readonly alerts = inject(AlertService);
   readonly store = inject(SavingsStore);
-  readonly alertService = inject(AlertService);
-  savings = this.store.savings;
 
-  constructor() {
-    this.formSubmit = inject(FormSubmitService);
-    this.title = inject(Title);
-    this.authCache = inject(AuthCacheService);
-    this.isLogged = this.authCache.isLoggedIn;
+  readonly savings = this.store.savings;
+  readonly modal = signal<ModalState>(null);
+  readonly submitting = signal(false);
+  formData = emptyForm();
+
+  openModal(kind: "edit" | "delete", saving: Saving) {
+    this.modal.set({ kind, saving });
   }
 
-  ngOnInit(): void {
-    this.title.setTitle("Savings | Money Minder");
+  closeModal() {
+    this.modal.set(null);
   }
 
-  onNewSavingSubmit() {
-    this.formSubmit.savingSubmit(this.formData).subscribe({
-      next: (saving) => {
-        this.alertService.showSuccess({ feature: "saving", action: "create" });
-        this.store.addSaving(saving);
-        this.formData = {
-          name: "",
-          targetAmount: 0,
-          currentAmount: 0,
-          targetDate: "",
-        };
-      },
-      error: () => {
-        this.alertService.showError({ feature: "saving", action: "create" });
-      },
-    });
+  async onNewSavingSubmit() {
+    if (this.submitting()) return;
+    this.submitting.set(true);
+    try {
+      await this.store.createSaving(this.formData);
+      this.formData = emptyForm();
+      this.alerts.showSuccess({ feature: "saving", action: "create" });
+    } catch {
+      this.alerts.showError({ feature: "saving", action: "create" });
+    } finally {
+      this.submitting.set(false);
+    }
   }
 
-  openEditModal(saving: Saving) {
-    this.isModalEditOpen.set(true);
-    this.selectedSaving = saving;
+  async editSaving(payload: UpdateSavingPayload) {
+    const id = this.modal()?.saving.id;
+    if (!id) return;
+    try {
+      await this.store.updateSaving(id, payload);
+      this.closeModal();
+      this.alerts.showInfo({ feature: "saving", action: "update" });
+    } catch {
+      this.alerts.showError({ feature: "saving", action: "update" });
+    }
   }
 
-  closeEditModal() {
-    this.isModalEditOpen.set(false);
-    this.selectedSaving = null;
-  }
-
-  openDeleteModal(saving: Saving) {
-    this.isModalDeleteOpen.set(true);
-    this.selectedSaving = saving;
-  }
-
-  closeDeleteModal() {
-    this.isModalDeleteOpen.set(false);
-    this.selectedSaving = null;
-  }
-
-  editSaving(saving: UpdateSavingPayload) {
-    const savingId = this.selectedSaving?.id;
-    if (!savingId) return;
-
-    this.formSubmit.editSaving(savingId, saving).subscribe({
-      next: (updated) => {
-        this.closeEditModal();
-        this.alertService.showInfo({ feature: "saving", action: "update" });
-        this.store.editSaving(updated);
-      },
-      error: () => {
-        this.alertService.showError({ feature: "saving", action: "update" });
-      },
-    });
-  }
-
-  deleteSaving(id: string) {
-    this.formSubmit.deleteSaving(id).subscribe({
-      next: () => {
-        this.closeDeleteModal();
-        this.store.removeSaving(id);
-        this.alertService.showInfo({ feature: "saving", action: "delete" });
-      },
-      error: () => {
-        this.alertService.showError({ feature: "saving", action: "delete" });
-      },
-    });
+  async deleteSaving(id: string) {
+    try {
+      this.store.removeSaving(id);
+      this.closeModal();
+      this.alerts.showInfo({ feature: "saving", action: "delete" });
+    } catch {
+      this.alerts.showError({ feature: "saving", action: "delete" });
+    }
   }
 }

@@ -56,7 +56,7 @@ const success = {
   900: "oklch(23% 0.060 150)",
 };
 
-/** @type {import('tailwindcss').Config} */
+/** @type {import("tailwindcss").Config} */
 module.exports = {
   content: ["./src/**/*.{html,ts}"],
   darkMode: "class",

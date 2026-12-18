@@ -3,7 +3,7 @@
 <form
   [formGroup]="form()"
   (submit)="onSubmit()"
-  class="mx-auto mb-10 mt-6 max-w-md border-t-2 border-rule-2 pt-6"
+  class="mx-auto mt-6 mb-10 max-w-md border-t-2 border-rule-2 pt-6"
 >
   <h2 class="mb-6 text-2xl">Registro de {{ typeOf.toLowerCase() }}s</h2>
 
@@ -79,7 +79,7 @@
       Categoría <span class="text-muted">(opcional)</span>
     </label>
 
-    @if (transactionCategoriesStore.isLoading() && !categoriesForType().length) {
+    @if (transactionCategoriesStore.loading() && !categoriesForType().length) {
       <p class="text-muted">Cargando categorías...</p>
     } @else if (categoriesForType().length) {
       <select
@@ -108,13 +108,11 @@
           <button
             type="button"
             class="btn btn--quiet"
-            [disabled]="
-              transactionCategoriesStore.isSeeding() || transactionCategoriesStore.isSaving()
-            "
+            [disabled]="transactionCategoriesStore.seeding() || transactionCategoriesStore.saving()"
             (click)="importDefaultCategories()"
           >
             {{
-              transactionCategoriesStore.isSeeding()
+              transactionCategoriesStore.seeding()
                 ? "Importando..."
                 : "Importar categorías predeterminadas"
             }}
@@ -126,7 +124,7 @@
             <button
               type="button"
               class="btn btn--quiet"
-              [disabled]="transactionCategoriesStore.isLoading()"
+              [disabled]="transactionCategoriesStore.loading()"
               (click)="reloadCategories()"
             >
               Reintentar

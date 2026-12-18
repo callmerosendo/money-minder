@@ -1,6 +1,11 @@
 import { Injectable, inject } from "@angular/core";
-import { LoansStore } from "@app/store";
-import type { CreateLoanPaymentPayload, LoanListItem, UpdateLoanPaymentPayload } from "@app/models";
+
+import type {
+  CreateLoanPayload,
+  CreateLoanPaymentPayload,
+  UpdateLoanPaymentPayload,
+} from "@app/models/API_REQUESTS.model";
+import { LoansStore } from "@app/store/loans.store";
 
 @Injectable()
 export class LoansStateService {
@@ -10,8 +15,8 @@ export class LoansStateService {
     return this.store.loans;
   }
 
-  addLoan(newLoan: LoanListItem): void {
-    this.store.addLoan(newLoan);
+  addLoan(newLoan: CreateLoanPayload): void {
+    this.store.createLoan(newLoan);
   }
 
   updateLoans(): void {

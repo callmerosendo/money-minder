@@ -1,5 +1,6 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, input } from "@angular/core";
+
 import type { Saving } from "@app/models";
 import { moneyToNumber } from "@app/utils";
 

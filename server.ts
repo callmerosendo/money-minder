@@ -1,5 +1,3 @@
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
@@ -7,6 +5,8 @@ import {
   writeResponseToNodeResponse,
 } from "@angular/ssr/node";
 import express from "express";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // The Express app is exported so that it can be used by serverless Functions.
 const angularApp = new AngularNodeAppEngine();
@@ -25,11 +25,17 @@ export function app(): express.Express {
   );
 
   // Serve prerendered pages and render remaining Angular routes.
-  server.use((req, res, next) => {
-    angularApp
-      .handle(req)
-      .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
-      .catch((err) => next(err));
+  server.use(async (req, res, next) => {
+    try {
+      const response = await angularApp.handle(req);
+      if (response) {
+        await writeResponseToNodeResponse(response, res);
+      } else {
+        next();
+      }
+    } catch (err) {
+      next(err);
+    }
   });
 
   return server;

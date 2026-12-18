@@ -81,15 +81,13 @@
             class="w-full"
           />
         </div>
-        <button type="submit" class="btn btn--primary" [disabled]="store.isSaving()">
-          Agregar
-        </button>
+        <button type="submit" class="btn btn--primary" [disabled]="store.saving()">Agregar</button>
       </form>
 
-      @if (store.isLoading() && !categoriesForType().length) {
+      @if (store.loading() && !categoriesForType().length) {
         <p class="mt-6 text-muted">Cargando categorías...</p>
       } @else if (categoriesForType().length) {
-        <ul class="mt-6 rule-list" aria-label="Categorías de {{ activeTypeLabel() }}">
+        <ul class="rule-list mt-6" aria-label="Categorías de {{ activeTypeLabel() }}">
           @for (category of categoriesForType(); track category.id) {
             <li>
               @if (editingCategory()?.id === category.id) {
@@ -107,13 +105,13 @@
                       class="w-full"
                     />
                   </div>
-                  <button type="submit" class="btn btn--primary" [disabled]="store.isSaving()">
+                  <button type="submit" class="btn btn--primary" [disabled]="store.saving()">
                     Guardar
                   </button>
                   <button
                     type="button"
                     class="btn btn--quiet"
-                    [disabled]="store.isSaving()"
+                    [disabled]="store.saving()"
                     (click)="cancelRename()"
                   >
                     Cancelar
@@ -133,7 +131,7 @@
                       <button
                         type="button"
                         class="btn btn--quiet"
-                        [disabled]="store.isSaving()"
+                        [disabled]="store.saving()"
                         (click)="startRename(category)"
                       >
                         Renombrar
@@ -141,7 +139,7 @@
                       <button
                         type="button"
                         class="btn btn--danger"
-                        [disabled]="store.isSaving()"
+                        [disabled]="store.saving()"
                         (click)="openDelete(category)"
                       >
                         Eliminar
@@ -165,16 +163,16 @@
             <button
               type="button"
               class="btn btn--quiet"
-              [disabled]="store.isSeeding() || store.isSaving()"
+              [disabled]="store.seeding() || store.saving()"
               (click)="importDefaults()"
             >
-              {{ store.isSeeding() ? "Importando..." : "Importar predeterminadas" }}
+              {{ store.seeding() ? "Importando..." : "Importar predeterminadas" }}
             </button>
             @if (store.error()) {
               <button
                 type="button"
                 class="btn btn--quiet"
-                [disabled]="store.isLoading()"
+                [disabled]="store.loading()"
                 (click)="reload()"
               >
                 Reintentar
@@ -219,13 +217,13 @@
           transacciones asociadas.
         </p>
         <div class="modal__actions">
-          <button type="submit" class="btn btn--danger" [disabled]="store.isSaving()">
+          <button type="submit" class="btn btn--danger" [disabled]="store.saving()">
             Eliminar
           </button>
           <button
             type="button"
             class="btn btn--quiet"
-            [disabled]="store.isSaving()"
+            [disabled]="store.saving()"
             (click)="closeDelete()"
             autofocus
           >

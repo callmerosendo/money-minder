@@ -5,8 +5,8 @@ import { PLATFORM_ID, inject } from "@angular/core";
 const TOKEN_STORAGE_KEY = "mm-auth-token";
 
 /**
- * Reads the Better Auth bearer token captured from the `set-auth-token`
- * response header. Returns null on the server and when no token is stored.
+ * Reads the Better Auth bearer token captured from the `set-auth-token` response header. Returns
+ * null on the server and when no token is stored.
  */
 const readToken = (): string | null => {
   if (typeof localStorage === "undefined") return null;

@@ -10,5 +10,20 @@
       "files": ["src/app/**/*.html"],
       "language": "angular-html"
     }
-  ]
+  ],
+  "sortImports": {
+    "internalPattern": ["@app/"],
+    "groups": [
+      ["type-external", "value-builtin", "value-external"],
+      ["type-internal", "value-internal"],
+      ["type-parent", "type-sibling", "type-index", "value-parent", "value-sibling", "value-index"],
+      "unknown"
+    ]
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles.css",
+    "functions": ["clsx", "cn"],
+    "preserveWhitespace": true
+  },
+  "jsdoc": true
 }

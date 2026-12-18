@@ -1,27 +1,18 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  HostListener,
-  computed,
-  inject,
-  signal,
-} from "@angular/core";
+import { Component, HostListener, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 
-import { ThemeToggleComponent } from "@app/core";
+import { ThemeToggleComponent } from "@app/core/theme-toggle";
 import type { Category, CategoryType } from "@app/models";
-import { AlertService } from "@app/services";
-import { TransactionCategoriesStore } from "@app/store";
+import { AlertService } from "@app/services/alert.service";
+import { TransactionCategoriesStore } from "@app/store/transaction-categories.store";
+import { CATEGORY_IN_USE_MESSAGE } from "@app/utils/transaction-categories";
 
 @Component({
   selector: "app-settings",
   templateUrl: "./settings.component.html",
   imports: [ReactiveFormsModule, ThemeToggleComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class SettingsComponent {
-  private readonly title = inject(Title);
   readonly store = inject(TransactionCategoriesStore);
   readonly alertService = inject(AlertService);
 
@@ -48,10 +39,6 @@ export default class SettingsComponent {
   readonly activeTypeLabel = computed(() =>
     this.activeType() === "expense" ? "gastos" : "ingresos",
   );
-
-  constructor() {
-    this.title.setTitle("Ajustes | Money Minder");
-  }
 
   setActiveType(type: CategoryType): void {
     if (this.activeType() === type) return;
@@ -150,15 +137,14 @@ export default class SettingsComponent {
     const category = this.deleteTarget();
     if (!category) return;
 
-    const deleted = await this.store.deleteCategory(category.id);
-    this.closeDelete();
-
-    if (deleted) {
+    try {
+      await this.store.deleteCategory(category.id);
       this.alertService.showSuccess({ feature: "category", action: "delete" });
-      return;
+    } catch {
+      this.showError(CATEGORY_IN_USE_MESSAGE ?? "No se pudo eliminar la categoría.", "delete");
+    } finally {
+      this.closeDelete();
     }
-
-    this.showError(this.store.error() ?? "No se pudo eliminar la categoría.", "delete");
   }
 
   async importDefaults(): Promise<void> {

@@ -1,20 +1,18 @@
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Title } from "@angular/platform-browser";
 import { RouterLink } from "@angular/router";
 
 import { SubmitBttnComponent } from "@app/core";
 import type { AccountType } from "@app/models";
-import { AlertService, FormSubmitService } from "@app/services";
-import {
-  AccountsStore,
-  CashFlowStore,
-  CreditCardsStore,
-  FinancialSummaryStore,
-  TransactionsStore,
-  TransfersStore,
-} from "@app/store";
+import { AlertService } from "@app/services/alert.service";
+import { FormSubmitService } from "@app/services/form-submit.service";
+import { AccountsStore } from "@app/store/accounts.store";
+import { CashFlowStore } from "@app/store/cash-flow.store";
+import { CreditCardsStore } from "@app/store/credit-cards.store";
+import { FinancialSummaryStore } from "@app/store/financial-summary.store";
+import { TransactionsStore } from "@app/store/transactions.store";
+import { TransfersStore } from "@app/store/transfers.store";
 import {
   extractApiErrorMessage,
   isValidNonNegativeMoney,
@@ -38,7 +36,6 @@ interface TransferForm {
 })
 export default class TransfersComponent {
   private readonly formSubmit = inject(FormSubmitService);
-  private readonly title = inject(Title);
   private readonly accountsStore = inject(AccountsStore);
   private readonly creditCardsStore = inject(CreditCardsStore);
   private readonly transactionsStore = inject(TransactionsStore);
@@ -64,10 +61,6 @@ export default class TransfersComponent {
   readonly destinationAccounts = computed(() => this.accounts());
 
   readonly formData = this.buildForm();
-
-  constructor() {
-    this.title.setTitle("Transferencias | Money Minder");
-  }
 
   private buildForm() {
     return new FormGroup<TransferForm>({
@@ -194,10 +187,10 @@ export default class TransfersComponent {
 
   private async refreshData(): Promise<void> {
     const results = await Promise.allSettled([
-      this.store.refresh(),
-      this.accountsStore.refresh(),
-      this.creditCardsStore.refresh(),
-      this.transactionsStore.refresh(),
+      this.store.updateTransfers(),
+      this.accountsStore.updateAccounts(),
+      this.creditCardsStore.updateCreditCards(),
+      this.transactionsStore.updateTransactions(),
       this.financialSummaryStore.updateFinancialSummary(),
       this.cashFlowStore.updateCashFlow(),
     ]);

@@ -1,6 +1,6 @@
 /**
- * Money Minder API — Frontend TypeScript Response Interfaces
- * Based on docs/BACKEND_API.md and backend implementation
+ * Money Minder API — Frontend TypeScript Response Interfaces Based on docs/BACKEND_API.md and
+ * backend implementation
  */
 
 // ============================================================================
@@ -25,9 +25,7 @@ export type LoanStatus = "active" | "paid";
 export type ReminderRecurrence = "none" | "monthly" | "yearly";
 export type ReminderStatus = "pending" | "done";
 
-/**
- * Standard pagination response wrapper used by transactions, transfers, debit cards, etc.
- */
+/** Standard pagination response wrapper used by transactions, transfers, debit cards, etc. */
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;
@@ -36,9 +34,7 @@ export interface PaginatedResponse<T> {
   totalPages: number;
 }
 
-/**
- * Global API Error Response shape returned by AllExceptionsFilter
- */
+/** Global API Error Response shape returned by AllExceptionsFilter */
 export interface ApiErrorResponse {
   statusCode: number;
   timestamp: ISODateTimeString;
@@ -79,13 +75,9 @@ export interface CurrentAuthUser extends UserProfile {
 // ============================================================================
 
 /**
- * Represents a standard ledger account (cash, bank, savings, or credit_card).
- * GET /api/v1/accounts
- * GET /api/v1/accounts/balances
- * POST /api/v1/accounts
- * GET /api/v1/accounts/:id
- * PATCH /api/v1/accounts/:id
- * GET /api/v1/accounts/:id/balance
+ * Represents a standard ledger account (cash, bank, savings, or credit_card). GET /api/v1/accounts
+ * GET /api/v1/accounts/balances POST /api/v1/accounts GET /api/v1/accounts/:id PATCH
+ * /api/v1/accounts/:id GET /api/v1/accounts/:id/balance
  */
 export interface Account {
   id: string;
@@ -146,14 +138,10 @@ export interface AccountHistoryResponse {
 // 3. CATEGORIES
 // ============================================================================
 
-/**
- * GET /api/v1/categories
- * POST /api/v1/categories
- * PATCH /api/v1/categories/:id
- */
+/** GET /api/v1/categories POST /api/v1/categories PATCH /api/v1/categories/:id */
 export interface Category {
   id: string;
-  /** null for global preset categories; string UUID for user-created categories */
+  /** Null for global preset categories; string UUID for user-created categories */
   user_id: string | null;
   name: string;
   type: CategoryType;
@@ -182,9 +170,8 @@ export interface TransactionAccountRef {
 }
 
 /**
- * Signed ledger movement attached to a transaction.
- * GET /api/v1/transactions/:id/movements
- * GET /api/v1/transfers/:transactionId/movements
+ * Signed ledger movement attached to a transaction. GET /api/v1/transactions/:id/movements GET
+ * /api/v1/transfers/:transactionId/movements
  */
 export interface TransactionMovement {
   id: string;
@@ -194,9 +181,7 @@ export interface TransactionMovement {
   account: TransactionAccountRef | null;
 }
 
-/**
- * Transfer metadata populated when transaction.type === "transfer"
- */
+/** Transfer metadata populated when transaction.type === "transfer" */
 export interface TransferDetails {
   transactionId: string;
   fromAccountId: string;
@@ -205,12 +190,8 @@ export interface TransferDetails {
 }
 
 /**
- * Core transaction entity returned by:
- * POST /api/v1/transactions
- * GET /api/v1/transactions
- * GET /api/v1/transactions/:id
- * PATCH /api/v1/transactions/:id
- * POST /api/v1/transactions/:id/reverse
+ * Core transaction entity returned by: POST /api/v1/transactions GET /api/v1/transactions GET
+ * /api/v1/transactions/:id PATCH /api/v1/transactions/:id POST /api/v1/transactions/:id/reverse
  * DELETE /api/v1/transactions/:id (default reversal returns the compensating transaction)
  */
 export interface Transaction {
@@ -220,7 +201,7 @@ export interface Transaction {
   description: string | null;
   occurredAt: ISODateTimeString;
   createdAt: ISODateTimeString;
-  /** null for adjustment transactions or uncategorized items */
+  /** Null for adjustment transactions or uncategorized items */
   category: TransactionCategoryRef | null;
   movements: TransactionMovement[];
   /** Populated for type === 'transfer', null for income/expense/adjustment */
@@ -233,11 +214,8 @@ export interface Transaction {
 }
 
 /**
- * Dedicated type for transfers where `transfer` is guaranteed non-null.
- * POST /api/v1/transfers
- * GET /api/v1/transfers
- * GET /api/v1/transfers/:transactionId
- * PATCH /api/v1/transfers/:transactionId
+ * Dedicated type for transfers where `transfer` is guaranteed non-null. POST /api/v1/transfers GET
+ * /api/v1/transfers GET /api/v1/transfers/:transactionId PATCH /api/v1/transfers/:transactionId
  * POST /api/v1/transfers/:transactionId/reverse
  */
 export interface TransferTransaction extends Transaction {
@@ -263,11 +241,8 @@ export interface PaymentAccountRef {
 }
 
 /**
- * POST /api/v1/credit-cards
- * GET /api/v1/credit-cards
- * GET /api/v1/credit-cards/:accountId
- * GET /api/v1/credit-cards/:accountId/summary
- * PATCH /api/v1/credit-cards/:accountId
+ * POST /api/v1/credit-cards GET /api/v1/credit-cards GET /api/v1/credit-cards/:accountId GET
+ * /api/v1/credit-cards/:accountId/summary PATCH /api/v1/credit-cards/:accountId
  */
 export interface CreditCardAccount {
   id: string;
@@ -287,10 +262,7 @@ export interface CreditCardAccount {
   availableCredit: MoneyString;
 }
 
-/**
- * GET /api/v1/credit-cards/purchases
- * GET /api/v1/credit-cards/:accountId/purchases
- */
+/** GET /api/v1/credit-cards/purchases GET /api/v1/credit-cards/:accountId/purchases */
 export interface CreditCardPurchasesSummary {
   id: string;
   name: string;
@@ -316,10 +288,8 @@ export interface DebitCardAccountRef {
 }
 
 /**
- * POST /api/v1/debit-cards
- * GET /api/v1/debit-cards (items)
- * GET /api/v1/debit-cards/:id
- * PATCH /api/v1/debit-cards/:id
+ * POST /api/v1/debit-cards GET /api/v1/debit-cards (items) GET /api/v1/debit-cards/:id PATCH
+ * /api/v1/debit-cards/:id
  */
 export interface DebitCard {
   id: string;
@@ -358,11 +328,9 @@ export interface ReportSummary {
   counts: ReportSummaryCounts;
 }
 
-/**
- * Breakdown line item returned in reports and GET /api/v1/reports/expenses-by-category
- */
+/** Breakdown line item returned in reports and GET /api/v1/reports/expenses-by-category */
 export interface ExpenseCategoryBreakdownItem {
-  /** null for uncategorized or pseudo-category transfer fees */
+  /** Null for uncategorized or pseudo-category transfer fees */
   categoryId: string | null;
   categoryName: string;
   totalAmount: MoneyString;
@@ -457,9 +425,7 @@ export interface CreditCardReportResponse {
   };
 }
 
-/**
- * GET /api/v1/reports/cash-flow and GET /api/v1/specials/cash-flow
- */
+/** GET /api/v1/reports/cash-flow and GET /api/v1/specials/cash-flow */
 export interface LegacyCashFlowItem {
   month: string; // "01", "02", ..., "12"
   total_ingresos: MoneyString;
@@ -585,10 +551,8 @@ export interface DeleteEntityResponse {
 // ============================================================================
 
 /**
- * POST /api/v1/reminders
- * GET /api/v1/reminders
- * GET /api/v1/reminders/:id
- * PATCH /api/v1/reminders/:id
+ * POST /api/v1/reminders GET /api/v1/reminders GET /api/v1/reminders/:id PATCH
+ * /api/v1/reminders/:id
  */
 export interface Reminder {
   id: string;
@@ -609,12 +573,7 @@ export interface DeleteReminderResponse {
 // 11. SAVINGS
 // ============================================================================
 
-/**
- * POST /api/v1/savings
- * GET /api/v1/savings
- * GET /api/v1/savings/:id
- * PATCH /api/v1/savings/:id
- */
+/** POST /api/v1/savings GET /api/v1/savings GET /api/v1/savings/:id PATCH /api/v1/savings/:id */
 export interface Saving {
   id: string;
   user_id: string;
@@ -644,9 +603,7 @@ export interface DailyPhraseResponse {
 // 13. API ENDPOINT RESPONSE MAP
 // ============================================================================
 
-/**
- * Quick mapping table for frontend HTTP clients (e.g. TanStack Query / Axios / fetch)
- */
+/** Quick mapping table for frontend HTTP clients (e.g. TanStack Query / Axios / fetch) */
 export interface ApiEndpointResponseMap {
   // Public Smoke / Health
   "GET /hello": string;

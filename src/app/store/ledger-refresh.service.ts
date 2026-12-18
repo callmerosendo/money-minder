@@ -8,9 +8,9 @@ import { FinancialSummaryStore } from "./financial-summary.store";
 import { TransactionsStore } from "./transactions.store";
 
 /**
- * Reloads every server-derived view after a ledger mutation (create, edit or
- * delete). The API calculates balances, summaries and chart aggregates, so
- * refetching is safer than trying to mirror those calculations in each store.
+ * Reloads every server-derived view after a ledger mutation (create, edit or delete). The API
+ * calculates balances, summaries and chart aggregates, so refetching is safer than trying to mirror
+ * those calculations in each store.
  */
 @Injectable({ providedIn: "root" })
 export class LedgerRefreshService {
@@ -23,9 +23,9 @@ export class LedgerRefreshService {
 
   async refreshAll(): Promise<void> {
     const results = await Promise.allSettled([
-      this.transactionsStore.refresh(),
-      this.accountsStore.refresh(),
-      this.creditCardsStore.refresh(),
+      this.transactionsStore.updateTransactions(),
+      this.accountsStore.updateAccounts(),
+      this.creditCardsStore.updateCreditCards(),
       this.financialSummaryStore.updateFinancialSummary(),
       this.cashFlowStore.updateCashFlow(),
       this.categoriesStore.updateCategories(),

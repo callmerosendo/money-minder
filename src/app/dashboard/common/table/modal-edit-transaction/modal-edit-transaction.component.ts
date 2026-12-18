@@ -57,8 +57,8 @@ export class ModalEditTransactionComponent implements OnInit {
   readonly currentAccount = computed(() => this.transaction().movements[0]?.account ?? null);
 
   /**
-   * The API refuses to update transactions on archived accounts, so the user
-   * has to pick an active one before saving.
+   * The API refuses to update transactions on archived accounts, so the user has to pick an active
+   * one before saving.
    */
   readonly currentAccountArchived = computed(() => this.currentAccount()?.isActive === false);
 

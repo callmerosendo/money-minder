@@ -2,7 +2,7 @@
   (click)="toggleSidebar()"
   id="separator-sidebar"
   type="button"
-  class="fixed cursor-pointer left-0 top-2 z-10 ms-3 inline-flex items-center border border-rule-2 bg-paper p-2 text-ink transition-transform duration-200 hover:bg-paper-2"
+  class="fixed top-2 left-0 z-10 ms-3 inline-flex cursor-pointer items-center border border-rule-2 bg-paper p-2 text-ink transition-transform duration-200 hover:bg-paper-2"
   aria-controls="sidebar"
   [attr.aria-expanded]="isSidebarOpen"
 >
@@ -18,7 +18,7 @@
 
 <aside
   id="sidebar"
-  class="fixed left-0 top-0 z-40 h-screen w-72 -translate-x-full border-r border-rule-2 bg-paper-2 transition-transform duration-200"
+  class="fixed top-0 left-0 z-40 h-screen w-72 -translate-x-full border-r border-rule-2 bg-paper-2 transition-transform duration-200"
   [attr.inert]="isSidebarOpen ? null : ''"
   [attr.aria-hidden]="isSidebarOpen ? null : 'true'"
 >
@@ -166,7 +166,7 @@
         </li>
       </ul>
 
-      <p class="label mb-2 mt-8">Metas y cuentas</p>
+      <p class="label mt-8 mb-2">Metas y cuentas</p>
       <ul class="index-list">
         <li>
           <a
@@ -329,7 +329,7 @@
         </li>
       </ul>
 
-      <p class="label mb-2 mt-8">Preferencias</p>
+      <p class="label mt-8 mb-2">Preferencias</p>
       <ul class="index-list">
         <li>
           <a

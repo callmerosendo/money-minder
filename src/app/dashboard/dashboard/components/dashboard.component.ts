@@ -1,7 +1,5 @@
-import { Component, type OnInit, inject } from "@angular/core";
-import { Title } from "@angular/platform-browser";
+import { Component } from "@angular/core";
 
-import { AuthCacheService } from "../../../services";
 import { CashFlowComponent } from "./cash-flow";
 import { FinancialSummaryComponent } from "./financial-summary";
 import { GoalComponent } from "./goals";
@@ -23,19 +21,4 @@ import { RemindersComponent } from "./reminders";
     QuoteComponent,
   ],
 })
-export default class DashboardComponent implements OnInit {
-  private readonly authCache;
-  private readonly titleService;
-  isAuth;
-
-  constructor() {
-    this.authCache = inject(AuthCacheService);
-    this.titleService = inject(Title);
-
-    this.isAuth = this.authCache.isLoggedIn;
-  }
-
-  ngOnInit() {
-    this.titleService.setTitle("Dashboard | Money Minder");
-  }
-}
+export default class DashboardComponent {}

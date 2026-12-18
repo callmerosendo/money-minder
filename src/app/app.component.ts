@@ -1,5 +1,6 @@
 import { Component } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
+
 import { NotificationContainerComponent } from "./core/notification-container/notification-container.component";
 
 @Component({

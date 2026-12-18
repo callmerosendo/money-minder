@@ -6,8 +6,8 @@ export * from "./form.model";
 export * from "./notification.model";
 
 /**
- * `api.model` still exports its own legacy `AccountType` and `DebitCard`.
- * The backend spec in `API_RESPONSES.model` is authoritative, so those two
- * names are re-exported explicitly to resolve the star-export ambiguity.
+ * `api.model` still exports its own legacy `AccountType` and `DebitCard`. The backend spec in
+ * `API_RESPONSES.model` is authoritative, so those two names are re-exported explicitly to resolve
+ * the star-export ambiguity.
  */
 export type { AccountType, DebitCard } from "./API_RESPONSES.model";

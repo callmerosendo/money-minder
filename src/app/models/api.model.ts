@@ -1,8 +1,8 @@
 /**
  * Raw response types returned by the Money Minder NestJS API (v1).
  *
- * The API serializes Prisma `Decimal` values as numbers through the global
- * `BigIntInterceptor`, and uses UUID strings as identifiers.
+ * The API serializes Prisma `Decimal` values as numbers through the global `BigIntInterceptor`, and
+ * uses UUID strings as identifiers.
  */
 
 /** Money values are exchanged as fixed-point decimal strings (`"1250.00"`). */

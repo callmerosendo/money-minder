@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from "@angular/common";
 import { inject, Injectable, PLATFORM_ID } from "@angular/core";
-import { CanActivateChild, Router } from "@angular/router";
+import { type CanActivateChild, Router } from "@angular/router";
+
 import { AuthCacheService } from "@app/services";
 
 @Injectable({

@@ -1,5 +1,6 @@
 import { Component, computed, input } from "@angular/core";
 import { ChartComponent as ApexChartComponent } from "ng-apexcharts";
+
 import { toApexOptions } from "../chart-options";
 import type { ChartSpec } from "../chart.types";
 

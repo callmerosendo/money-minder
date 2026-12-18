@@ -1,6 +1,7 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject } from "@angular/core";
-import { FinancialSummaryStore } from "@app/store";
+
+import { FinancialSummaryStore } from "@app/store/financial-summary.store";
 import { subtractMoney } from "@app/utils";
 
 @Component({
@@ -12,11 +13,11 @@ export class FinancialSummaryComponent {
   private readonly store = inject(FinancialSummaryStore);
   financialSummary = this.store.financialSummary;
   balance = computed(() =>
-    subtractMoney(this.financialSummary().totalEntries, this.financialSummary().totalExits),
+    subtractMoney(this.financialSummary()?.totalEntries, this.financialSummary()?.totalExits),
   );
   hasData = computed(
     () =>
-      this.financialSummary().totalEntries !== "0.00" ||
-      this.financialSummary().totalExits !== "0.00",
+      this.financialSummary()?.totalEntries !== "0.00" ||
+      this.financialSummary()?.totalExits !== "0.00",
   );
 }

@@ -31,7 +31,10 @@ import type {
   Saving,
   Transaction,
   TransferTransaction,
+  UpdateAccountPayload,
   UpdateCategoryPayload,
+  UpdateDebitCardPayload,
+  UpdateLoanPayload,
   UpdateLoanPaymentPayload,
   UpdateReminderPayload,
   UpdateSavingPayload,
@@ -41,10 +44,9 @@ import type {
 /**
  * Writes to the Money Minder API (v1).
  *
- * The backend derives the user from the authenticated session, so payloads no
- * longer carry `email` or `fullName`. Nest's validation pipe rejects unknown
- * properties, which is why every payload is built explicitly from the
- * interfaces declared in `API_REQUESTS.model`.
+ * The backend derives the user from the authenticated session, so payloads no longer carry `email`
+ * or `fullName`. Nest's validation pipe rejects unknown properties, which is why every payload is
+ * built explicitly from the interfaces declared in `API_REQUESTS.model`.
  */
 @Injectable({
   providedIn: "root",
@@ -65,6 +67,7 @@ export class FormSubmitService {
 
   /**
    * Submits a new income, expense, or adjustment transaction.
+   *
    * @param payload - The transaction payload accepted by `POST /transactions`.
    * @returns An Observable that emits the stored transaction.
    */
@@ -74,8 +77,8 @@ export class FormSubmitService {
   }
 
   /**
-   * Corrects an existing income or expense transaction. The backend
-   * recalculates its account movements atomically.
+   * Corrects an existing income or expense transaction. The backend recalculates its account
+   * movements atomically.
    *
    * @param id - The transaction UUID.
    * @param payload - Only the fields that changed.
@@ -89,9 +92,9 @@ export class FormSubmitService {
   /**
    * Deletes a transaction.
    *
-   * By default the API posts a compensating reversal; pass `hard = true` to
-   * remove the ledger entry instead. Reversed transactions cannot be hard
-   * deleted, which is why the UI disables their actions.
+   * By default the API posts a compensating reversal; pass `hard = true` to remove the ledger entry
+   * instead. Reversed transactions cannot be hard deleted, which is why the UI disables their
+   * actions.
    *
    * @param id - The transaction UUID.
    * @param hard - Remove the transaction instead of reversing it.
@@ -106,9 +109,7 @@ export class FormSubmitService {
       .pipe(catchError(this.handleError));
   }
 
-  /**
-   * Creates a saving goal.
-   */
+  /** Creates a saving goal. */
   savingSubmit(payload: CreateSavingPayload): Observable<Saving> {
     const url = `${API_BASE_URL}/savings`;
     return this.http
@@ -121,9 +122,7 @@ export class FormSubmitService {
       .pipe(catchError(this.handleError));
   }
 
-  /**
-   * Updates a saving goal.
-   */
+  /** Updates a saving goal. */
   editSaving(id: string, payload: UpdateSavingPayload): Observable<Saving> {
     const url = `${API_BASE_URL}/savings/${id}`;
     return this.http
@@ -138,6 +137,7 @@ export class FormSubmitService {
 
   /**
    * Deletes a saving goal.
+   *
    * @param id - The id of the saving to delete.
    */
   deleteSaving(id: string): Observable<DeleteSavingResponse> {
@@ -184,6 +184,7 @@ export class FormSubmitService {
 
   /**
    * Deletes a reminder.
+   *
    * @param id - The id of the reminder to delete.
    */
   deleteReminder(id: string): Observable<DeleteReminderResponse> {
@@ -191,9 +192,7 @@ export class FormSubmitService {
     return this.http.delete<DeleteReminderResponse>(url).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Creates a user-owned category.
-   */
+  /** Creates a user-owned category. */
   createCategory(payload: CreateCategoryPayload): Observable<Category> {
     const url = `${API_BASE_URL}/categories`;
     return this.http
@@ -201,9 +200,7 @@ export class FormSubmitService {
       .pipe(catchError(this.handleError));
   }
 
-  /**
-   * Renames an existing user-owned category.
-   */
+  /** Renames an existing user-owned category. */
   updateCategory(id: string, payload: UpdateCategoryPayload): Observable<Category> {
     const url = `${API_BASE_URL}/categories/${id}`;
     return this.http
@@ -214,52 +211,50 @@ export class FormSubmitService {
       .pipe(catchError(this.handleError));
   }
 
-  /**
-   * Deletes a user-owned category. Fails when transactions still reference it.
-   */
+  /** Deletes a user-owned category. Fails when transactions still reference it. */
   deleteCategory(id: string): Observable<DeleteCategoryResponse> {
     const url = `${API_BASE_URL}/categories/${id}`;
     return this.http.delete<DeleteCategoryResponse>(url).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Creates a cash, bank, or savings account with its opening balance.
-   */
+  /** Creates a cash, bank, or savings account with its opening balance. */
   accountSubmit(payload: CreateAccountPayload): Observable<Account> {
     const url = `${API_BASE_URL}/accounts`;
     return this.http.post<Account>(url, payload).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Archives an account. Its history is preserved.
-   */
+  /** Archives an account. Its history is preserved. */
   archiveAccount(id: string): Observable<ArchiveAccountResponse> {
     const url = `${API_BASE_URL}/accounts/${id}/archive`;
     return this.http.post<ArchiveAccountResponse>(url, {}).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Moves money between two accounts. Credit cards may only be the destination.
-   */
+  updateAccount(id: string, payload: UpdateAccountPayload): Observable<Account> {
+    const url = `${API_BASE_URL}/accounts/${id}`;
+    return this.http.patch<Account>(url, payload).pipe(catchError(this.handleError));
+  }
+
+  /** Moves money between two accounts. Credit cards may only be the destination. */
   transferSubmit(payload: CreateTransferPayload): Observable<TransferTransaction> {
     const url = `${API_BASE_URL}/transfers`;
     return this.http.post<TransferTransaction>(url, payload).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Links a debit card to an owned bank account.
-   */
+  /** Links a debit card to an owned bank account. */
   debitCardSubmit(payload: CreateDebitCardPayload): Observable<DebitCard> {
     const url = `${API_BASE_URL}/debit-cards`;
     return this.http.post<DebitCard>(url, payload).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Deletes a debit card's metadata. The linked account is not modified.
-   */
+  /** Deletes a debit card's metadata. The linked account is not modified. */
   deleteDebitCard(id: string): Observable<DeleteDebitCardResponse> {
     const url = `${API_BASE_URL}/debit-cards/${id}`;
     return this.http.delete<DeleteDebitCardResponse>(url).pipe(catchError(this.handleError));
+  }
+
+  updateDebitCard(id: string, payload: UpdateDebitCardPayload): Observable<DebitCard> {
+    const url = `${API_BASE_URL}/debit-cards/${id}`;
+    return this.http.patch<DebitCard>(url, payload).pipe(catchError(this.handleError));
   }
 
   creditCardSubmit(payload: CreateCreditCardPayload): Observable<CreditCardAccount> {
@@ -293,9 +288,14 @@ export class FormSubmitService {
     return this.http.patch<LoanPaymentRecord>(url, payload).pipe(catchError(this.handleError));
   }
 
+  updateLoan(loanId: string, payload: UpdateLoanPayload): Observable<LoanRecord> {
+    const url = `${API_BASE_URL}/loans/${loanId}`;
+    return this.http.patch<LoanRecord>(url, payload).pipe(catchError(this.handleError));
+  }
+
   /**
-   * Normalizes an optional money field coming from a form control, which may
-   * hand back `null` when the input is cleared.
+   * Normalizes an optional money field coming from a form control, which may hand back `null` when
+   * the input is cleared.
    */
   private optionalAmount(value: unknown): number | undefined {
     if (value === null || value === undefined || value === "") return undefined;

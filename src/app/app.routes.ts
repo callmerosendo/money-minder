@@ -1,7 +1,8 @@
 import type { Routes } from "@angular/router";
+
+import DashboardGuard from "./guards/dashboard.guard";
 import { HomeComponent } from "./home";
 import { MainComponent } from "./layouts/Main.component";
-import DashboardGuard from "./guards/dashboard.guard";
 
 export const routes: Routes = [
   {
@@ -11,6 +12,7 @@ export const routes: Routes = [
       { path: "", pathMatch: "full", component: HomeComponent },
       {
         path: "login",
+        title: "Inicio de Sesión",
         loadComponent: () => import("./login/components/login.component"),
       },
     ],
