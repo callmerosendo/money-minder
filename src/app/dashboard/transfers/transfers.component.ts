@@ -187,7 +187,7 @@ export default class TransfersComponent {
 
   private async refreshData(): Promise<void> {
     const results = await Promise.allSettled([
-      this.store.refresh(),
+      this.store.updateTransfers(),
       this.accountsStore.updateAccounts(),
       this.creditCardsStore.updateCreditCards(),
       this.transactionsStore.updateTransactions(),
