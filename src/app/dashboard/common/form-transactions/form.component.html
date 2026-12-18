@@ -79,7 +79,7 @@
       Categoría <span class="text-muted">(opcional)</span>
     </label>
 
-    @if (transactionCategoriesStore.isLoading() && !categoriesForType().length) {
+    @if (transactionCategoriesStore.loading() && !categoriesForType().length) {
       <p class="text-muted">Cargando categorías...</p>
     } @else if (categoriesForType().length) {
       <select
@@ -108,13 +108,11 @@
           <button
             type="button"
             class="btn btn--quiet"
-            [disabled]="
-              transactionCategoriesStore.isSeeding() || transactionCategoriesStore.isSaving()
-            "
+            [disabled]="transactionCategoriesStore.seeding() || transactionCategoriesStore.saving()"
             (click)="importDefaultCategories()"
           >
             {{
-              transactionCategoriesStore.isSeeding()
+              transactionCategoriesStore.seeding()
                 ? "Importando..."
                 : "Importar categorías predeterminadas"
             }}
@@ -126,7 +124,7 @@
             <button
               type="button"
               class="btn btn--quiet"
-              [disabled]="transactionCategoriesStore.isLoading()"
+              [disabled]="transactionCategoriesStore.loading()"
               (click)="reloadCategories()"
             >
               Reintentar
