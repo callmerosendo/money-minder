@@ -9,9 +9,9 @@ import {
 } from "@ngrx/signals";
 import { firstValueFrom } from "rxjs";
 
-import type { Transfer } from "@app/models";
-import { ApiCallsService } from "@app/services";
-import { isBrowserPlatform } from "@app/utils";
+import type { Transfer } from "@app/models/api.model";
+import { ApiCallsService } from "@app/services/api-calls.service";
+import { isBrowserPlatform } from "@app/utils/platform";
 import { PAGE_SIZE } from "@app/utils/transfers";
 
 type TransfersState = {
@@ -30,7 +30,7 @@ const initialState: TransfersState = {
   error: null,
 };
 
-const TRANSFERS_STATE = new InjectionToken<TransfersState>("TransfersState", {
+export const TRANSFERS_STATE = new InjectionToken<TransfersState>("TransfersState", {
   factory: () => initialState,
 });
 
