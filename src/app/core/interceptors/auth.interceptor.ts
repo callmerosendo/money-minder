@@ -1,26 +1,46 @@
 import { isPlatformBrowser } from "@angular/common";
-import { type HttpInterceptorFn } from "@angular/common/http";
-import { PLATFORM_ID, inject } from "@angular/core";
+import { HttpErrorResponse, type HttpInterceptorFn } from "@angular/common/http";
+import { Injector, PLATFORM_ID, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { catchError, throwError } from "rxjs";
 
-const TOKEN_STORAGE_KEY = "mm-auth-token";
+import { API_ORIGIN, AUTH_BASE_URL } from "@app/constants/api";
+import { AuthCacheService } from "@app/services/auth-cache.service";
 
-/**
- * Reads the Better Auth bearer token captured from the `set-auth-token` response header. Returns
- * null on the server and when no token is stored.
- */
-const readToken = (): string | null => {
-  if (typeof localStorage === "undefined") return null;
-  return localStorage.getItem(TOKEN_STORAGE_KEY);
-};
+const isApiRequest = (url: string): boolean => url.startsWith(API_ORIGIN);
+
+const isAuthSessionEndpoint = (url: string): boolean =>
+  url.startsWith(`${AUTH_BASE_URL}/get-session`) || url.startsWith(`${AUTH_BASE_URL}/sign-out`);
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!isApiRequest(req.url)) {
+    return next(req);
+  }
+
   const platformId = inject(PLATFORM_ID);
-  const token = isPlatformBrowser(platformId) ? readToken() : null;
+  const injector = inject(Injector);
+  const router = inject(Router);
 
   const authReq = req.clone({
     withCredentials: true,
-    setHeaders: token ? { Authorization: `Bearer ${token}` } : {},
   });
 
-  return next(authReq);
+  return next(authReq).pipe(
+    catchError((error: unknown) => {
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        isPlatformBrowser(platformId) &&
+        !isAuthSessionEndpoint(req.url)
+      ) {
+        const authCache = injector.get(AuthCacheService);
+        authCache.clearUser();
+        if (!router.url.startsWith("/login")) {
+          void router.navigate(["/login"]);
+        }
+      }
+
+      return throwError(() => error);
+    }),
+  );
 };
