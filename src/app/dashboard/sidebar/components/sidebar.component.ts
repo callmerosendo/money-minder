@@ -41,8 +41,10 @@ export class SidebarComponent {
   }
 
   async logOut() {
-    await this.authCacheService.logout();
-    await this.router.navigate(["/login"]);
+    const signedOut = await this.authCacheService.logout();
+    if (signedOut) {
+      await this.router.navigate(["/login"]);
+    }
   }
 
   getCurrentRoute() {

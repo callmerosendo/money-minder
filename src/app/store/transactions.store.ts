@@ -21,7 +21,7 @@ const initialState: TransactionState = {
   error: null,
 };
 
-const TRANSACTION_STATE = new InjectionToken<TransactionState>("TransactionState", {
+export const TRANSACTION_STATE = new InjectionToken<TransactionState>("TransactionState", {
   factory: () => initialState,
 });
 
