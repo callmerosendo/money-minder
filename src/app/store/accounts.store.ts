@@ -3,29 +3,24 @@ import {
   patchState,
   signalStore,
   withComputed,
-  withHooks,
   withMethods,
+  withProps,
   withState,
 } from "@ngrx/signals";
-import {
-  prependEntity,
-  removeAllEntities,
-  removeEntity,
-  setAllEntities,
-  updateEntity,
-  withEntities,
-} from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
 
-import type { CreateAccountPayload, UpdateAccountPayload } from "@app/models/API_REQUESTS.model";
-import type { Account } from "@app/models/API_RESPONSES.model";
-import { ApiCallsService } from "@app/services/api-calls.service";
-import { FormSubmitService } from "@app/services/form-submit.service";
+import {
+  accountsControllerGetAccountsResource,
+  AccountsService,
+} from "@app/api/generated/accounts/accounts.service";
+import type { AccountResponseDto } from "@app/api/generated/models/accountResponseDto";
+import type { CreateAccountDto } from "@app/api/generated/models/createAccountDto";
+import type { UpdateAccountDto } from "@app/api/generated/models/updateAccountDto";
 import { isBrowserPlatform } from "@app/utils/platform";
 
-type AccountsState = { loading: boolean; error: string | null; saving: boolean };
+type AccountsState = { saving: boolean };
 
-const initialState: AccountsState = { loading: false, error: null, saving: false };
+const initialState: AccountsState = { saving: false };
 
 export const ACCOUNTS_STATE = new InjectionToken<AccountsState>("AccountsState", {
   factory: () => initialState,
@@ -34,16 +29,22 @@ export const ACCOUNTS_STATE = new InjectionToken<AccountsState>("AccountsState",
 export const AccountsStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(ACCOUNTS_STATE)),
-  withEntities<Account>(),
-  withComputed(({ entities }) => ({ accounts: computed(() => entities()) })),
-  withMethods((store, api = inject(ApiCallsService), formSubmit = inject(FormSubmitService)) => ({
-    clearAccounts: () => patchState(store, removeAllEntities(), { error: null }),
+  withProps(() => ({
+    _resource: isBrowserPlatform() ? accountsControllerGetAccountsResource() : null,
+  })),
+  withComputed(({ _resource }) => ({
+    accounts: computed(() => (_resource?.hasValue() ? _resource.value() : [])),
+    error: computed(() => Boolean(_resource?.error())),
+  })),
+  withMethods((store, api = inject(AccountsService)) => ({
+    clearAccounts: () => store._resource?.set([]),
+    reloadAccounts: () => store._resource?.reload(),
 
-    async createAccount(payload: CreateAccountPayload): Promise<Account> {
+    async createAccount(payload: CreateAccountDto): Promise<AccountResponseDto> {
       patchState(store, { saving: true });
       try {
-        const account = await firstValueFrom(formSubmit.accountSubmit(payload));
-        patchState(store, prependEntity(account));
+        const account = await firstValueFrom(api.accountsControllerCreateAccount(payload));
+        store._resource?.update((list) => [...(list ?? []), account]);
         return account;
       } finally {
         patchState(store, { saving: false });
@@ -52,35 +53,18 @@ export const AccountsStore = signalStore(
 
     /** Archives an account from the active list. */
     async archiveAccount(id: string): Promise<void> {
-      await firstValueFrom(formSubmit.archiveAccount(id));
-      patchState(store, removeEntity(id));
+      await firstValueFrom(api.accountsControllerArchiveAccount(id));
+      store._resource?.update((list) => list?.filter((a) => a.id !== id));
     },
 
-    async updateAccount(id: string, payload: UpdateAccountPayload): Promise<void> {
-      patchState(store, { loading: true });
+    async updateAccount(id: string, payload: UpdateAccountDto): Promise<void> {
+      patchState(store, { saving: true });
       try {
-        const account = await firstValueFrom(formSubmit.updateAccount(id, payload));
-        patchState(store, updateEntity({ id: account.id, changes: account }));
+        const account = await firstValueFrom(api.accountsControllerUpdateAccount(id, payload));
+        store._resource?.update((list) => list?.map((a) => (a.id === id ? account : a)));
       } finally {
-        patchState(store, { loading: false });
-      }
-    },
-
-    /** Reloads accounts from the API. Called after a mutation so balances stay server-calculated. */
-    async updateAccounts(): Promise<void> {
-      patchState(store, { loading: true, error: null });
-      try {
-        const accounts = await firstValueFrom(api.getAccounts());
-        patchState(store, setAllEntities(accounts), { loading: false });
-      } catch (e) {
-        console.error("Error fetching accounts:", e);
-        patchState(store, removeAllEntities(), { loading: false, error: "load_failed" });
+        patchState(store, { saving: false });
       }
     },
   })),
-  withHooks({
-    onInit(store) {
-      if (isBrowserPlatform()) void store.updateAccounts();
-    },
-  }),
 );
