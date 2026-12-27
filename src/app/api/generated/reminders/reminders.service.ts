@@ -17,6 +17,8 @@ import { Injectable, inject } from "@angular/core";
 import type { Observable } from "rxjs";
 
 import type { CreateReminderDto } from "../models/createReminderDto";
+import type { DeleteReminderResponseDto } from "../models/deleteReminderResponseDto";
+import type { ReminderResponseDto } from "../models/reminderResponseDto";
 import type { UpdateReminderDto } from "../models/updateReminderDto";
 
 export interface OrvalHttpResourceRequestExtension {
@@ -99,15 +101,17 @@ export function applyOrvalRequestExtension(
   return options.request ? options.request(next) : next;
 }
 export function remindersControllerGetRemindersResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<ReminderResponseDto[], unknown> & {
+    defaultValue: NoInfer<ReminderResponseDto[]>;
+  },
+): HttpResourceRef<ReminderResponseDto[]>;
 export function remindersControllerGetRemindersResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<ReminderResponseDto[], unknown>,
+): HttpResourceRef<ReminderResponseDto[] | undefined>;
 export function remindersControllerGetRemindersResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<ReminderResponseDto[], unknown>,
+): HttpResourceRef<ReminderResponseDto[] | undefined> {
+  return httpResource<ReminderResponseDto[]>(
     () => applyOrvalRequestExtension(`/api/v1/reminders`, options),
     options,
   );
@@ -115,17 +119,19 @@ export function remindersControllerGetRemindersResource(
 
 export function remindersControllerGetReminderResource(
   id: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<ReminderResponseDto, unknown> & {
+    defaultValue: NoInfer<ReminderResponseDto>;
+  },
+): HttpResourceRef<ReminderResponseDto>;
 export function remindersControllerGetReminderResource(
   id: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<ReminderResponseDto, unknown>,
+): HttpResourceRef<ReminderResponseDto | undefined>;
 export function remindersControllerGetReminderResource(
   id: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<ReminderResponseDto, unknown>,
+): HttpResourceRef<ReminderResponseDto | undefined> {
+  return httpResource<ReminderResponseDto>(
     () =>
       id() === undefined
         ? undefined
@@ -175,19 +181,19 @@ type HttpClientObserveOptions = HttpClientOptions & {
 export class RemindersService {
   private readonly http = inject(HttpClient);
 
-  remindersControllerNewReminder<TData = void>(
+  remindersControllerNewReminder<TData = ReminderResponseDto>(
     createReminderDto: CreateReminderDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  remindersControllerNewReminder<TData = void>(
+  remindersControllerNewReminder<TData = ReminderResponseDto>(
     createReminderDto: CreateReminderDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  remindersControllerNewReminder<TData = void>(
+  remindersControllerNewReminder<TData = ReminderResponseDto>(
     createReminderDto: CreateReminderDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  remindersControllerNewReminder<TData = void>(
+  remindersControllerNewReminder<TData = ReminderResponseDto>(
     createReminderDto: CreateReminderDto,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -211,22 +217,22 @@ export class RemindersService {
     });
   }
 
-  remindersControllerUpdateReminder<TData = void>(
+  remindersControllerUpdateReminder<TData = ReminderResponseDto>(
     id: string,
     updateReminderDto: UpdateReminderDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  remindersControllerUpdateReminder<TData = void>(
+  remindersControllerUpdateReminder<TData = ReminderResponseDto>(
     id: string,
     updateReminderDto: UpdateReminderDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  remindersControllerUpdateReminder<TData = void>(
+  remindersControllerUpdateReminder<TData = ReminderResponseDto>(
     id: string,
     updateReminderDto: UpdateReminderDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  remindersControllerUpdateReminder<TData = void>(
+  remindersControllerUpdateReminder<TData = ReminderResponseDto>(
     id: string,
     updateReminderDto: UpdateReminderDto,
     options?: HttpClientObserveOptions,
@@ -251,19 +257,19 @@ export class RemindersService {
     });
   }
 
-  remindersControllerDeleteReminder<TData = void>(
+  remindersControllerDeleteReminder<TData = DeleteReminderResponseDto>(
     id: string,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  remindersControllerDeleteReminder<TData = void>(
+  remindersControllerDeleteReminder<TData = DeleteReminderResponseDto>(
     id: string,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  remindersControllerDeleteReminder<TData = void>(
+  remindersControllerDeleteReminder<TData = DeleteReminderResponseDto>(
     id: string,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  remindersControllerDeleteReminder<TData = void>(
+  remindersControllerDeleteReminder<TData = DeleteReminderResponseDto>(
     id: string,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -288,12 +294,12 @@ export class RemindersService {
   }
 }
 
-export type RemindersControllerGetRemindersResourceResult = NonNullable<void>;
-export type RemindersControllerGetReminderResourceResult = NonNullable<void>;
+export type RemindersControllerGetRemindersResourceResult = NonNullable<ReminderResponseDto[]>;
+export type RemindersControllerGetReminderResourceResult = NonNullable<ReminderResponseDto>;
 
-export type RemindersControllerNewReminderClientResult = NonNullable<void>;
-export type RemindersControllerUpdateReminderClientResult = NonNullable<void>;
-export type RemindersControllerDeleteReminderClientResult = NonNullable<void>;
+export type RemindersControllerNewReminderClientResult = NonNullable<ReminderResponseDto>;
+export type RemindersControllerUpdateReminderClientResult = NonNullable<ReminderResponseDto>;
+export type RemindersControllerDeleteReminderClientResult = NonNullable<DeleteReminderResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

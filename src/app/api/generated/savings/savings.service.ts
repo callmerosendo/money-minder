@@ -17,6 +17,8 @@ import { Injectable, inject } from "@angular/core";
 import type { Observable } from "rxjs";
 
 import type { CreateSavingDto } from "../models/createSavingDto";
+import type { DeleteSavingResponseDto } from "../models/deleteSavingResponseDto";
+import type { SavingResponseDto } from "../models/savingResponseDto";
 import type { UpdateSavingDto } from "../models/updateSavingDto";
 
 export interface OrvalHttpResourceRequestExtension {
@@ -99,30 +101,37 @@ export function applyOrvalRequestExtension(
   return options.request ? options.request(next) : next;
 }
 export function savingsControllerGetSavingsResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<SavingResponseDto[], unknown> & {
+    defaultValue: NoInfer<SavingResponseDto[]>;
+  },
+): HttpResourceRef<SavingResponseDto[]>;
 export function savingsControllerGetSavingsResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<SavingResponseDto[], unknown>,
+): HttpResourceRef<SavingResponseDto[] | undefined>;
 export function savingsControllerGetSavingsResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => applyOrvalRequestExtension(`/api/v1/savings`, options), options);
+  options?: OrvalHttpResourceOptions<SavingResponseDto[], unknown>,
+): HttpResourceRef<SavingResponseDto[] | undefined> {
+  return httpResource<SavingResponseDto[]>(
+    () => applyOrvalRequestExtension(`/api/v1/savings`, options),
+    options,
+  );
 }
 
 export function savingsControllerGetSavingResource(
   id: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<SavingResponseDto, unknown> & {
+    defaultValue: NoInfer<SavingResponseDto>;
+  },
+): HttpResourceRef<SavingResponseDto>;
 export function savingsControllerGetSavingResource(
   id: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<SavingResponseDto, unknown>,
+): HttpResourceRef<SavingResponseDto | undefined>;
 export function savingsControllerGetSavingResource(
   id: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<SavingResponseDto, unknown>,
+): HttpResourceRef<SavingResponseDto | undefined> {
+  return httpResource<SavingResponseDto>(
     () =>
       id() === undefined
         ? undefined
@@ -172,19 +181,19 @@ type HttpClientObserveOptions = HttpClientOptions & {
 export class SavingsService {
   private readonly http = inject(HttpClient);
 
-  savingsControllerNewSaving<TData = void>(
+  savingsControllerNewSaving<TData = SavingResponseDto>(
     createSavingDto: CreateSavingDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  savingsControllerNewSaving<TData = void>(
+  savingsControllerNewSaving<TData = SavingResponseDto>(
     createSavingDto: CreateSavingDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  savingsControllerNewSaving<TData = void>(
+  savingsControllerNewSaving<TData = SavingResponseDto>(
     createSavingDto: CreateSavingDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  savingsControllerNewSaving<TData = void>(
+  savingsControllerNewSaving<TData = SavingResponseDto>(
     createSavingDto: CreateSavingDto,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -208,22 +217,22 @@ export class SavingsService {
     });
   }
 
-  savingsControllerUpdateSaving<TData = void>(
+  savingsControllerUpdateSaving<TData = SavingResponseDto>(
     id: string,
     updateSavingDto: UpdateSavingDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  savingsControllerUpdateSaving<TData = void>(
+  savingsControllerUpdateSaving<TData = SavingResponseDto>(
     id: string,
     updateSavingDto: UpdateSavingDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  savingsControllerUpdateSaving<TData = void>(
+  savingsControllerUpdateSaving<TData = SavingResponseDto>(
     id: string,
     updateSavingDto: UpdateSavingDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  savingsControllerUpdateSaving<TData = void>(
+  savingsControllerUpdateSaving<TData = SavingResponseDto>(
     id: string,
     updateSavingDto: UpdateSavingDto,
     options?: HttpClientObserveOptions,
@@ -248,19 +257,19 @@ export class SavingsService {
     });
   }
 
-  savingsControllerDeleteSaving<TData = void>(
+  savingsControllerDeleteSaving<TData = DeleteSavingResponseDto>(
     id: string,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  savingsControllerDeleteSaving<TData = void>(
+  savingsControllerDeleteSaving<TData = DeleteSavingResponseDto>(
     id: string,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  savingsControllerDeleteSaving<TData = void>(
+  savingsControllerDeleteSaving<TData = DeleteSavingResponseDto>(
     id: string,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  savingsControllerDeleteSaving<TData = void>(
+  savingsControllerDeleteSaving<TData = DeleteSavingResponseDto>(
     id: string,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -285,12 +294,12 @@ export class SavingsService {
   }
 }
 
-export type SavingsControllerGetSavingsResourceResult = NonNullable<void>;
-export type SavingsControllerGetSavingResourceResult = NonNullable<void>;
+export type SavingsControllerGetSavingsResourceResult = NonNullable<SavingResponseDto[]>;
+export type SavingsControllerGetSavingResourceResult = NonNullable<SavingResponseDto>;
 
-export type SavingsControllerNewSavingClientResult = NonNullable<void>;
-export type SavingsControllerUpdateSavingClientResult = NonNullable<void>;
-export type SavingsControllerDeleteSavingClientResult = NonNullable<void>;
+export type SavingsControllerNewSavingClientResult = NonNullable<SavingResponseDto>;
+export type SavingsControllerUpdateSavingClientResult = NonNullable<SavingResponseDto>;
+export type SavingsControllerDeleteSavingClientResult = NonNullable<DeleteSavingResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

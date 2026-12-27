@@ -18,8 +18,11 @@ import type { Observable } from "rxjs";
 
 import type { AddPaymentDto } from "../models/addPaymentDto";
 import type { CreateLoanDto } from "../models/createLoanDto";
+import type { DeleteLoanResponseDto } from "../models/deleteLoanResponseDto";
 import type { EditLoanDto } from "../models/editLoanDto";
 import type { EditPaymentDto } from "../models/editPaymentDto";
+import type { LoanPaymentResponseDto } from "../models/loanPaymentResponseDto";
+import type { LoanResponseDto } from "../models/loanResponseDto";
 
 export interface OrvalHttpResourceRequestExtension {
   /** Extra headers merged over generated headers. Pass a function to read signals reactively. */
@@ -101,30 +104,37 @@ export function applyOrvalRequestExtension(
   return options.request ? options.request(next) : next;
 }
 export function loansControllerGetLoansResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<LoanResponseDto[], unknown> & {
+    defaultValue: NoInfer<LoanResponseDto[]>;
+  },
+): HttpResourceRef<LoanResponseDto[]>;
 export function loansControllerGetLoansResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<LoanResponseDto[], unknown>,
+): HttpResourceRef<LoanResponseDto[] | undefined>;
 export function loansControllerGetLoansResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => applyOrvalRequestExtension(`/api/v1/loans`, options), options);
+  options?: OrvalHttpResourceOptions<LoanResponseDto[], unknown>,
+): HttpResourceRef<LoanResponseDto[] | undefined> {
+  return httpResource<LoanResponseDto[]>(
+    () => applyOrvalRequestExtension(`/api/v1/loans`, options),
+    options,
+  );
 }
 
 export function loansControllerGetLoanResource(
   loanId: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<LoanResponseDto, unknown> & {
+    defaultValue: NoInfer<LoanResponseDto>;
+  },
+): HttpResourceRef<LoanResponseDto>;
 export function loansControllerGetLoanResource(
   loanId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<LoanResponseDto, unknown>,
+): HttpResourceRef<LoanResponseDto | undefined>;
 export function loansControllerGetLoanResource(
   loanId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<LoanResponseDto, unknown>,
+): HttpResourceRef<LoanResponseDto | undefined> {
+  return httpResource<LoanResponseDto>(
     () =>
       loanId() === undefined
         ? undefined
@@ -174,19 +184,19 @@ type HttpClientObserveOptions = HttpClientOptions & {
 export class LoansService {
   private readonly http = inject(HttpClient);
 
-  loansControllerNewLoan<TData = void>(
+  loansControllerNewLoan<TData = LoanResponseDto>(
     createLoanDto: CreateLoanDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  loansControllerNewLoan<TData = void>(
+  loansControllerNewLoan<TData = LoanResponseDto>(
     createLoanDto: CreateLoanDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  loansControllerNewLoan<TData = void>(
+  loansControllerNewLoan<TData = LoanResponseDto>(
     createLoanDto: CreateLoanDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  loansControllerNewLoan<TData = void>(
+  loansControllerNewLoan<TData = LoanResponseDto>(
     createLoanDto: CreateLoanDto,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -210,22 +220,22 @@ export class LoansService {
     });
   }
 
-  loansControllerEditLoan<TData = void>(
+  loansControllerEditLoan<TData = LoanResponseDto>(
     loanId: string,
     editLoanDto: EditLoanDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  loansControllerEditLoan<TData = void>(
+  loansControllerEditLoan<TData = LoanResponseDto>(
     loanId: string,
     editLoanDto: EditLoanDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  loansControllerEditLoan<TData = void>(
+  loansControllerEditLoan<TData = LoanResponseDto>(
     loanId: string,
     editLoanDto: EditLoanDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  loansControllerEditLoan<TData = void>(
+  loansControllerEditLoan<TData = LoanResponseDto>(
     loanId: string,
     editLoanDto: EditLoanDto,
     options?: HttpClientObserveOptions,
@@ -250,19 +260,19 @@ export class LoansService {
     });
   }
 
-  loansControllerDeleteLoan<TData = void>(
+  loansControllerDeleteLoan<TData = DeleteLoanResponseDto>(
     loanId: string,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  loansControllerDeleteLoan<TData = void>(
+  loansControllerDeleteLoan<TData = DeleteLoanResponseDto>(
     loanId: string,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  loansControllerDeleteLoan<TData = void>(
+  loansControllerDeleteLoan<TData = DeleteLoanResponseDto>(
     loanId: string,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  loansControllerDeleteLoan<TData = void>(
+  loansControllerDeleteLoan<TData = DeleteLoanResponseDto>(
     loanId: string,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -286,22 +296,22 @@ export class LoansService {
     });
   }
 
-  loansControllerAddPayment<TData = void>(
+  loansControllerAddPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     addPaymentDto: AddPaymentDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  loansControllerAddPayment<TData = void>(
+  loansControllerAddPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     addPaymentDto: AddPaymentDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  loansControllerAddPayment<TData = void>(
+  loansControllerAddPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     addPaymentDto: AddPaymentDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  loansControllerAddPayment<TData = void>(
+  loansControllerAddPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     addPaymentDto: AddPaymentDto,
     options?: HttpClientObserveOptions,
@@ -326,25 +336,25 @@ export class LoansService {
     });
   }
 
-  loansControllerEditPayment<TData = void>(
+  loansControllerEditPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     paymentId: string,
     editPaymentDto: EditPaymentDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  loansControllerEditPayment<TData = void>(
+  loansControllerEditPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     paymentId: string,
     editPaymentDto: EditPaymentDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  loansControllerEditPayment<TData = void>(
+  loansControllerEditPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     paymentId: string,
     editPaymentDto: EditPaymentDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  loansControllerEditPayment<TData = void>(
+  loansControllerEditPayment<TData = LoanPaymentResponseDto>(
     loanId: string,
     paymentId: string,
     editPaymentDto: EditPaymentDto,
@@ -378,22 +388,22 @@ export class LoansService {
     });
   }
 
-  loansControllerDeletePayment<TData = void>(
+  loansControllerDeletePayment<TData = DeleteLoanResponseDto>(
     loanId: string,
     paymentId: string,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  loansControllerDeletePayment<TData = void>(
+  loansControllerDeletePayment<TData = DeleteLoanResponseDto>(
     loanId: string,
     paymentId: string,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  loansControllerDeletePayment<TData = void>(
+  loansControllerDeletePayment<TData = DeleteLoanResponseDto>(
     loanId: string,
     paymentId: string,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  loansControllerDeletePayment<TData = void>(
+  loansControllerDeletePayment<TData = DeleteLoanResponseDto>(
     loanId: string,
     paymentId: string,
     options?: HttpClientObserveOptions,
@@ -419,15 +429,15 @@ export class LoansService {
   }
 }
 
-export type LoansControllerGetLoansResourceResult = NonNullable<void>;
-export type LoansControllerGetLoanResourceResult = NonNullable<void>;
+export type LoansControllerGetLoansResourceResult = NonNullable<LoanResponseDto[]>;
+export type LoansControllerGetLoanResourceResult = NonNullable<LoanResponseDto>;
 
-export type LoansControllerNewLoanClientResult = NonNullable<void>;
-export type LoansControllerEditLoanClientResult = NonNullable<void>;
-export type LoansControllerDeleteLoanClientResult = NonNullable<void>;
-export type LoansControllerAddPaymentClientResult = NonNullable<void>;
-export type LoansControllerEditPaymentClientResult = NonNullable<void>;
-export type LoansControllerDeletePaymentClientResult = NonNullable<void>;
+export type LoansControllerNewLoanClientResult = NonNullable<LoanResponseDto>;
+export type LoansControllerEditLoanClientResult = NonNullable<LoanResponseDto>;
+export type LoansControllerDeleteLoanClientResult = NonNullable<DeleteLoanResponseDto>;
+export type LoansControllerAddPaymentClientResult = NonNullable<LoanPaymentResponseDto>;
+export type LoansControllerEditPaymentClientResult = NonNullable<LoanPaymentResponseDto>;
+export type LoansControllerDeletePaymentClientResult = NonNullable<DeleteLoanResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

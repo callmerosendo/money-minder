@@ -11,12 +11,19 @@ import type {
 import { HttpHeaders, httpResource } from "@angular/common/http";
 import type { ResourceStatus, Signal } from "@angular/core";
 
+import type { AccountBalancesReportResponseDto } from "../models/accountBalancesReportResponseDto";
+import type { CashFlowItemResponseDto } from "../models/cashFlowItemResponseDto";
+import type { CreditCardReportResponseDto } from "../models/creditCardReportResponseDto";
+import type { ExpenseBreakdownItemResponseDto } from "../models/expenseBreakdownItemResponseDto";
+import type { MonthlyReportResponseDto } from "../models/monthlyReportResponseDto";
+import type { RangeReportResponseDto } from "../models/rangeReportResponseDto";
 import type { ReportsControllerAccountBalancesParams } from "../models/reportsControllerAccountBalancesParams";
 import type { ReportsControllerCashFlowParams } from "../models/reportsControllerCashFlowParams";
 import type { ReportsControllerExpensesByCategoryParams } from "../models/reportsControllerExpensesByCategoryParams";
 import type { ReportsControllerMonthlyParams } from "../models/reportsControllerMonthlyParams";
 import type { ReportsControllerRangeParams } from "../models/reportsControllerRangeParams";
 import type { ReportsControllerYearlyParams } from "../models/reportsControllerYearlyParams";
+import type { YearlyReportResponseDto } from "../models/yearlyReportResponseDto";
 
 export interface OrvalHttpResourceRequestExtension {
   /** Extra headers merged over generated headers. Pass a function to read signals reactively. */
@@ -170,17 +177,19 @@ function filterParams(
 }
 export function reportsControllerMonthlyResource(
   params: Signal<ReportsControllerMonthlyParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<MonthlyReportResponseDto, unknown> & {
+    defaultValue: NoInfer<MonthlyReportResponseDto>;
+  },
+): HttpResourceRef<MonthlyReportResponseDto>;
 export function reportsControllerMonthlyResource(
   params: Signal<ReportsControllerMonthlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<MonthlyReportResponseDto, unknown>,
+): HttpResourceRef<MonthlyReportResponseDto | undefined>;
 export function reportsControllerMonthlyResource(
   params: Signal<ReportsControllerMonthlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<MonthlyReportResponseDto, unknown>,
+): HttpResourceRef<MonthlyReportResponseDto | undefined> {
+  return httpResource<MonthlyReportResponseDto>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/reports/monthly`,
@@ -192,17 +201,19 @@ export function reportsControllerMonthlyResource(
 
 export function reportsControllerYearlyResource(
   params: Signal<ReportsControllerYearlyParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<YearlyReportResponseDto, unknown> & {
+    defaultValue: NoInfer<YearlyReportResponseDto>;
+  },
+): HttpResourceRef<YearlyReportResponseDto>;
 export function reportsControllerYearlyResource(
   params: Signal<ReportsControllerYearlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<YearlyReportResponseDto, unknown>,
+): HttpResourceRef<YearlyReportResponseDto | undefined>;
 export function reportsControllerYearlyResource(
   params: Signal<ReportsControllerYearlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<YearlyReportResponseDto, unknown>,
+): HttpResourceRef<YearlyReportResponseDto | undefined> {
+  return httpResource<YearlyReportResponseDto>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/reports/yearly`,
@@ -214,17 +225,19 @@ export function reportsControllerYearlyResource(
 
 export function reportsControllerRangeResource(
   params: Signal<ReportsControllerRangeParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<RangeReportResponseDto, unknown> & {
+    defaultValue: NoInfer<RangeReportResponseDto>;
+  },
+): HttpResourceRef<RangeReportResponseDto>;
 export function reportsControllerRangeResource(
   params: Signal<ReportsControllerRangeParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<RangeReportResponseDto, unknown>,
+): HttpResourceRef<RangeReportResponseDto | undefined>;
 export function reportsControllerRangeResource(
   params: Signal<ReportsControllerRangeParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<RangeReportResponseDto, unknown>,
+): HttpResourceRef<RangeReportResponseDto | undefined> {
+  return httpResource<RangeReportResponseDto>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/reports/range`,
@@ -236,17 +249,19 @@ export function reportsControllerRangeResource(
 
 export function reportsControllerExpensesByCategoryResource(
   params: Signal<ReportsControllerExpensesByCategoryParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<ExpenseBreakdownItemResponseDto[], unknown> & {
+    defaultValue: NoInfer<ExpenseBreakdownItemResponseDto[]>;
+  },
+): HttpResourceRef<ExpenseBreakdownItemResponseDto[]>;
 export function reportsControllerExpensesByCategoryResource(
   params: Signal<ReportsControllerExpensesByCategoryParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<ExpenseBreakdownItemResponseDto[], unknown>,
+): HttpResourceRef<ExpenseBreakdownItemResponseDto[] | undefined>;
 export function reportsControllerExpensesByCategoryResource(
   params: Signal<ReportsControllerExpensesByCategoryParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<ExpenseBreakdownItemResponseDto[], unknown>,
+): HttpResourceRef<ExpenseBreakdownItemResponseDto[] | undefined> {
+  return httpResource<ExpenseBreakdownItemResponseDto[]>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/reports/expenses-by-category`,
@@ -258,17 +273,19 @@ export function reportsControllerExpensesByCategoryResource(
 
 export function reportsControllerAccountBalancesResource(
   params: Signal<ReportsControllerAccountBalancesParams | undefined> | undefined,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<AccountBalancesReportResponseDto, unknown> & {
+    defaultValue: NoInfer<AccountBalancesReportResponseDto>;
+  },
+): HttpResourceRef<AccountBalancesReportResponseDto>;
 export function reportsControllerAccountBalancesResource(
   params?: Signal<ReportsControllerAccountBalancesParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<AccountBalancesReportResponseDto, unknown>,
+): HttpResourceRef<AccountBalancesReportResponseDto | undefined>;
 export function reportsControllerAccountBalancesResource(
   params?: Signal<ReportsControllerAccountBalancesParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<AccountBalancesReportResponseDto, unknown>,
+): HttpResourceRef<AccountBalancesReportResponseDto | undefined> {
+  return httpResource<AccountBalancesReportResponseDto>(() => {
     if (params && params() === undefined) return undefined;
     const request = {
       url: `/api/v1/reports/account-balances`,
@@ -279,15 +296,17 @@ export function reportsControllerAccountBalancesResource(
 }
 
 export function reportsControllerCreditCardsResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CreditCardReportResponseDto, unknown> & {
+    defaultValue: NoInfer<CreditCardReportResponseDto>;
+  },
+): HttpResourceRef<CreditCardReportResponseDto>;
 export function reportsControllerCreditCardsResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CreditCardReportResponseDto, unknown>,
+): HttpResourceRef<CreditCardReportResponseDto | undefined>;
 export function reportsControllerCreditCardsResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<CreditCardReportResponseDto, unknown>,
+): HttpResourceRef<CreditCardReportResponseDto | undefined> {
+  return httpResource<CreditCardReportResponseDto>(
     () => applyOrvalRequestExtension(`/api/v1/reports/credit-cards`, options),
     options,
   );
@@ -295,17 +314,19 @@ export function reportsControllerCreditCardsResource(
 
 export function reportsControllerCashFlowResource(
   params: Signal<ReportsControllerCashFlowParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CashFlowItemResponseDto[], unknown> & {
+    defaultValue: NoInfer<CashFlowItemResponseDto[]>;
+  },
+): HttpResourceRef<CashFlowItemResponseDto[]>;
 export function reportsControllerCashFlowResource(
   params: Signal<ReportsControllerCashFlowParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CashFlowItemResponseDto[], unknown>,
+): HttpResourceRef<CashFlowItemResponseDto[] | undefined>;
 export function reportsControllerCashFlowResource(
   params: Signal<ReportsControllerCashFlowParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<CashFlowItemResponseDto[], unknown>,
+): HttpResourceRef<CashFlowItemResponseDto[] | undefined> {
+  return httpResource<CashFlowItemResponseDto[]>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/reports/cash-flow`,
@@ -315,13 +336,16 @@ export function reportsControllerCashFlowResource(
   }, options);
 }
 
-export type ReportsControllerMonthlyResourceResult = NonNullable<void>;
-export type ReportsControllerYearlyResourceResult = NonNullable<void>;
-export type ReportsControllerRangeResourceResult = NonNullable<void>;
-export type ReportsControllerExpensesByCategoryResourceResult = NonNullable<void>;
-export type ReportsControllerAccountBalancesResourceResult = NonNullable<void>;
-export type ReportsControllerCreditCardsResourceResult = NonNullable<void>;
-export type ReportsControllerCashFlowResourceResult = NonNullable<void>;
+export type ReportsControllerMonthlyResourceResult = NonNullable<MonthlyReportResponseDto>;
+export type ReportsControllerYearlyResourceResult = NonNullable<YearlyReportResponseDto>;
+export type ReportsControllerRangeResourceResult = NonNullable<RangeReportResponseDto>;
+export type ReportsControllerExpensesByCategoryResourceResult = NonNullable<
+  ExpenseBreakdownItemResponseDto[]
+>;
+export type ReportsControllerAccountBalancesResourceResult =
+  NonNullable<AccountBalancesReportResponseDto>;
+export type ReportsControllerCreditCardsResourceResult = NonNullable<CreditCardReportResponseDto>;
+export type ReportsControllerCashFlowResourceResult = NonNullable<CashFlowItemResponseDto[]>;
 
 /**
  * Utility type for httpResource results with status tracking.

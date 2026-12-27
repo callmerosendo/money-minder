@@ -17,7 +17,10 @@ import { Injectable, inject } from "@angular/core";
 import type { Observable } from "rxjs";
 
 import type { CreateDebitCardDto } from "../models/createDebitCardDto";
+import type { DebitCardResponseDto } from "../models/debitCardResponseDto";
 import type { DebitCardsControllerListParams } from "../models/debitCardsControllerListParams";
+import type { DeleteDebitCardResponseDto } from "../models/deleteDebitCardResponseDto";
+import type { PaginatedDebitCardResponseDto } from "../models/paginatedDebitCardResponseDto";
 import type { UpdateDebitCardDto } from "../models/updateDebitCardDto";
 
 export interface OrvalHttpResourceRequestExtension {
@@ -172,17 +175,19 @@ function filterParams(
 }
 export function debitCardsControllerListResource(
   params: Signal<DebitCardsControllerListParams | undefined> | undefined,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<PaginatedDebitCardResponseDto, unknown> & {
+    defaultValue: NoInfer<PaginatedDebitCardResponseDto>;
+  },
+): HttpResourceRef<PaginatedDebitCardResponseDto>;
 export function debitCardsControllerListResource(
   params?: Signal<DebitCardsControllerListParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<PaginatedDebitCardResponseDto, unknown>,
+): HttpResourceRef<PaginatedDebitCardResponseDto | undefined>;
 export function debitCardsControllerListResource(
   params?: Signal<DebitCardsControllerListParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<PaginatedDebitCardResponseDto, unknown>,
+): HttpResourceRef<PaginatedDebitCardResponseDto | undefined> {
+  return httpResource<PaginatedDebitCardResponseDto>(() => {
     if (params && params() === undefined) return undefined;
     const request = {
       url: `/api/v1/debit-cards`,
@@ -194,17 +199,19 @@ export function debitCardsControllerListResource(
 
 export function debitCardsControllerGetByIdResource(
   id: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<DebitCardResponseDto, unknown> & {
+    defaultValue: NoInfer<DebitCardResponseDto>;
+  },
+): HttpResourceRef<DebitCardResponseDto>;
 export function debitCardsControllerGetByIdResource(
   id: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<DebitCardResponseDto, unknown>,
+): HttpResourceRef<DebitCardResponseDto | undefined>;
 export function debitCardsControllerGetByIdResource(
   id: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<DebitCardResponseDto, unknown>,
+): HttpResourceRef<DebitCardResponseDto | undefined> {
+  return httpResource<DebitCardResponseDto>(
     () =>
       id() === undefined
         ? undefined
@@ -254,19 +261,19 @@ type HttpClientObserveOptions = HttpClientOptions & {
 export class DebitCardsService {
   private readonly http = inject(HttpClient);
 
-  debitCardsControllerCreate<TData = void>(
+  debitCardsControllerCreate<TData = DebitCardResponseDto>(
     createDebitCardDto: CreateDebitCardDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  debitCardsControllerCreate<TData = void>(
+  debitCardsControllerCreate<TData = DebitCardResponseDto>(
     createDebitCardDto: CreateDebitCardDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  debitCardsControllerCreate<TData = void>(
+  debitCardsControllerCreate<TData = DebitCardResponseDto>(
     createDebitCardDto: CreateDebitCardDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  debitCardsControllerCreate<TData = void>(
+  debitCardsControllerCreate<TData = DebitCardResponseDto>(
     createDebitCardDto: CreateDebitCardDto,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -290,22 +297,22 @@ export class DebitCardsService {
     });
   }
 
-  debitCardsControllerUpdate<TData = void>(
+  debitCardsControllerUpdate<TData = DebitCardResponseDto>(
     id: string,
     updateDebitCardDto: UpdateDebitCardDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  debitCardsControllerUpdate<TData = void>(
+  debitCardsControllerUpdate<TData = DebitCardResponseDto>(
     id: string,
     updateDebitCardDto: UpdateDebitCardDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  debitCardsControllerUpdate<TData = void>(
+  debitCardsControllerUpdate<TData = DebitCardResponseDto>(
     id: string,
     updateDebitCardDto: UpdateDebitCardDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  debitCardsControllerUpdate<TData = void>(
+  debitCardsControllerUpdate<TData = DebitCardResponseDto>(
     id: string,
     updateDebitCardDto: UpdateDebitCardDto,
     options?: HttpClientObserveOptions,
@@ -330,19 +337,19 @@ export class DebitCardsService {
     });
   }
 
-  debitCardsControllerRemove<TData = void>(
+  debitCardsControllerRemove<TData = DeleteDebitCardResponseDto>(
     id: string,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  debitCardsControllerRemove<TData = void>(
+  debitCardsControllerRemove<TData = DeleteDebitCardResponseDto>(
     id: string,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  debitCardsControllerRemove<TData = void>(
+  debitCardsControllerRemove<TData = DeleteDebitCardResponseDto>(
     id: string,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  debitCardsControllerRemove<TData = void>(
+  debitCardsControllerRemove<TData = DeleteDebitCardResponseDto>(
     id: string,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -367,12 +374,12 @@ export class DebitCardsService {
   }
 }
 
-export type DebitCardsControllerListResourceResult = NonNullable<void>;
-export type DebitCardsControllerGetByIdResourceResult = NonNullable<void>;
+export type DebitCardsControllerListResourceResult = NonNullable<PaginatedDebitCardResponseDto>;
+export type DebitCardsControllerGetByIdResourceResult = NonNullable<DebitCardResponseDto>;
 
-export type DebitCardsControllerCreateClientResult = NonNullable<void>;
-export type DebitCardsControllerUpdateClientResult = NonNullable<void>;
-export type DebitCardsControllerRemoveClientResult = NonNullable<void>;
+export type DebitCardsControllerCreateClientResult = NonNullable<DebitCardResponseDto>;
+export type DebitCardsControllerUpdateClientResult = NonNullable<DebitCardResponseDto>;
+export type DebitCardsControllerRemoveClientResult = NonNullable<DeleteDebitCardResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

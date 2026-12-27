@@ -19,9 +19,12 @@ import type { Observable } from "rxjs";
 import type { ArchiveCreditCardResponseDto } from "../models/archiveCreditCardResponseDto";
 import type { CreateCreditCardDto } from "../models/createCreditCardDto";
 import type { CreditCardPaymentDto } from "../models/creditCardPaymentDto";
+import type { CreditCardPurchasesRangeItemResponseDto } from "../models/creditCardPurchasesRangeItemResponseDto";
+import type { CreditCardResponseDto } from "../models/creditCardResponseDto";
 import type { CreditCardsControllerListParams } from "../models/creditCardsControllerListParams";
 import type { CreditCardsControllerRemoveParams } from "../models/creditCardsControllerRemoveParams";
 import type { DeleteCreditCardResponseDto } from "../models/deleteCreditCardResponseDto";
+import type { TransferResponseDto } from "../models/transferResponseDto";
 import type { UpdateCreditCardDto } from "../models/updateCreditCardDto";
 
 export interface OrvalHttpResourceRequestExtension {
@@ -176,17 +179,19 @@ function filterParams(
 }
 export function creditCardsControllerListResource(
   params: Signal<CreditCardsControllerListParams | undefined> | undefined,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CreditCardResponseDto[], unknown> & {
+    defaultValue: NoInfer<CreditCardResponseDto[]>;
+  },
+): HttpResourceRef<CreditCardResponseDto[]>;
 export function creditCardsControllerListResource(
   params?: Signal<CreditCardsControllerListParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CreditCardResponseDto[], unknown>,
+): HttpResourceRef<CreditCardResponseDto[] | undefined>;
 export function creditCardsControllerListResource(
   params?: Signal<CreditCardsControllerListParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<CreditCardResponseDto[], unknown>,
+): HttpResourceRef<CreditCardResponseDto[] | undefined> {
+  return httpResource<CreditCardResponseDto[]>(() => {
     if (params && params() === undefined) return undefined;
     const request = {
       url: `/api/v1/credit-cards`,
@@ -197,15 +202,17 @@ export function creditCardsControllerListResource(
 }
 
 export function creditCardsControllerGetAllPurchasesResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CreditCardPurchasesRangeItemResponseDto[], unknown> & {
+    defaultValue: NoInfer<CreditCardPurchasesRangeItemResponseDto[]>;
+  },
+): HttpResourceRef<CreditCardPurchasesRangeItemResponseDto[]>;
 export function creditCardsControllerGetAllPurchasesResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CreditCardPurchasesRangeItemResponseDto[], unknown>,
+): HttpResourceRef<CreditCardPurchasesRangeItemResponseDto[] | undefined>;
 export function creditCardsControllerGetAllPurchasesResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<CreditCardPurchasesRangeItemResponseDto[], unknown>,
+): HttpResourceRef<CreditCardPurchasesRangeItemResponseDto[] | undefined> {
+  return httpResource<CreditCardPurchasesRangeItemResponseDto[]>(
     () => applyOrvalRequestExtension(`/api/v1/credit-cards/purchases`, options),
     options,
   );
@@ -213,17 +220,19 @@ export function creditCardsControllerGetAllPurchasesResource(
 
 export function creditCardsControllerGetByIdResource(
   accountId: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CreditCardResponseDto, unknown> & {
+    defaultValue: NoInfer<CreditCardResponseDto>;
+  },
+): HttpResourceRef<CreditCardResponseDto>;
 export function creditCardsControllerGetByIdResource(
   accountId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CreditCardResponseDto, unknown>,
+): HttpResourceRef<CreditCardResponseDto | undefined>;
 export function creditCardsControllerGetByIdResource(
   accountId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<CreditCardResponseDto, unknown>,
+): HttpResourceRef<CreditCardResponseDto | undefined> {
+  return httpResource<CreditCardResponseDto>(
     () =>
       accountId() === undefined
         ? undefined
@@ -234,17 +243,19 @@ export function creditCardsControllerGetByIdResource(
 
 export function creditCardsControllerGetSummaryResource(
   accountId: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CreditCardResponseDto, unknown> & {
+    defaultValue: NoInfer<CreditCardResponseDto>;
+  },
+): HttpResourceRef<CreditCardResponseDto>;
 export function creditCardsControllerGetSummaryResource(
   accountId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CreditCardResponseDto, unknown>,
+): HttpResourceRef<CreditCardResponseDto | undefined>;
 export function creditCardsControllerGetSummaryResource(
   accountId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<CreditCardResponseDto, unknown>,
+): HttpResourceRef<CreditCardResponseDto | undefined> {
+  return httpResource<CreditCardResponseDto>(
     () =>
       accountId() === undefined
         ? undefined
@@ -255,17 +266,19 @@ export function creditCardsControllerGetSummaryResource(
 
 export function creditCardsControllerGetPurchasesResource(
   accountId: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CreditCardPurchasesRangeItemResponseDto[], unknown> & {
+    defaultValue: NoInfer<CreditCardPurchasesRangeItemResponseDto[]>;
+  },
+): HttpResourceRef<CreditCardPurchasesRangeItemResponseDto[]>;
 export function creditCardsControllerGetPurchasesResource(
   accountId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CreditCardPurchasesRangeItemResponseDto[], unknown>,
+): HttpResourceRef<CreditCardPurchasesRangeItemResponseDto[] | undefined>;
 export function creditCardsControllerGetPurchasesResource(
   accountId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<CreditCardPurchasesRangeItemResponseDto[], unknown>,
+): HttpResourceRef<CreditCardPurchasesRangeItemResponseDto[] | undefined> {
+  return httpResource<CreditCardPurchasesRangeItemResponseDto[]>(
     () =>
       accountId() === undefined
         ? undefined
@@ -326,19 +339,19 @@ function paramsToObject(params: object | undefined): object {
 export class CreditCardsService {
   private readonly http = inject(HttpClient);
 
-  creditCardsControllerCreate<TData = void>(
+  creditCardsControllerCreate<TData = CreditCardResponseDto>(
     createCreditCardDto: CreateCreditCardDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  creditCardsControllerCreate<TData = void>(
+  creditCardsControllerCreate<TData = CreditCardResponseDto>(
     createCreditCardDto: CreateCreditCardDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  creditCardsControllerCreate<TData = void>(
+  creditCardsControllerCreate<TData = CreditCardResponseDto>(
     createCreditCardDto: CreateCreditCardDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  creditCardsControllerCreate<TData = void>(
+  creditCardsControllerCreate<TData = CreditCardResponseDto>(
     createCreditCardDto: CreateCreditCardDto,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -362,22 +375,22 @@ export class CreditCardsService {
     });
   }
 
-  creditCardsControllerUpdate<TData = void>(
+  creditCardsControllerUpdate<TData = CreditCardResponseDto>(
     accountId: string,
     updateCreditCardDto: UpdateCreditCardDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  creditCardsControllerUpdate<TData = void>(
+  creditCardsControllerUpdate<TData = CreditCardResponseDto>(
     accountId: string,
     updateCreditCardDto: UpdateCreditCardDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  creditCardsControllerUpdate<TData = void>(
+  creditCardsControllerUpdate<TData = CreditCardResponseDto>(
     accountId: string,
     updateCreditCardDto: UpdateCreditCardDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  creditCardsControllerUpdate<TData = void>(
+  creditCardsControllerUpdate<TData = CreditCardResponseDto>(
     accountId: string,
     updateCreditCardDto: UpdateCreditCardDto,
     options?: HttpClientObserveOptions,
@@ -450,22 +463,22 @@ export class CreditCardsService {
     });
   }
 
-  creditCardsControllerPay<TData = void>(
+  creditCardsControllerPay<TData = TransferResponseDto>(
     accountId: string,
     creditCardPaymentDto: CreditCardPaymentDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  creditCardsControllerPay<TData = void>(
+  creditCardsControllerPay<TData = TransferResponseDto>(
     accountId: string,
     creditCardPaymentDto: CreditCardPaymentDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  creditCardsControllerPay<TData = void>(
+  creditCardsControllerPay<TData = TransferResponseDto>(
     accountId: string,
     creditCardPaymentDto: CreditCardPaymentDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  creditCardsControllerPay<TData = void>(
+  creditCardsControllerPay<TData = TransferResponseDto>(
     accountId: string,
     creditCardPaymentDto: CreditCardPaymentDto,
     options?: HttpClientObserveOptions,
@@ -503,18 +516,22 @@ export class CreditCardsService {
   }
 }
 
-export type CreditCardsControllerListResourceResult = NonNullable<void>;
-export type CreditCardsControllerGetAllPurchasesResourceResult = NonNullable<void>;
-export type CreditCardsControllerGetByIdResourceResult = NonNullable<void>;
-export type CreditCardsControllerGetSummaryResourceResult = NonNullable<void>;
-export type CreditCardsControllerGetPurchasesResourceResult = NonNullable<void>;
+export type CreditCardsControllerListResourceResult = NonNullable<CreditCardResponseDto[]>;
+export type CreditCardsControllerGetAllPurchasesResourceResult = NonNullable<
+  CreditCardPurchasesRangeItemResponseDto[]
+>;
+export type CreditCardsControllerGetByIdResourceResult = NonNullable<CreditCardResponseDto>;
+export type CreditCardsControllerGetSummaryResourceResult = NonNullable<CreditCardResponseDto>;
+export type CreditCardsControllerGetPurchasesResourceResult = NonNullable<
+  CreditCardPurchasesRangeItemResponseDto[]
+>;
 
-export type CreditCardsControllerCreateClientResult = NonNullable<void>;
-export type CreditCardsControllerUpdateClientResult = NonNullable<void>;
+export type CreditCardsControllerCreateClientResult = NonNullable<CreditCardResponseDto>;
+export type CreditCardsControllerUpdateClientResult = NonNullable<CreditCardResponseDto>;
 export type CreditCardsControllerRemoveClientResult = NonNullable<
   ArchiveCreditCardResponseDto | DeleteCreditCardResponseDto
 >;
-export type CreditCardsControllerPayClientResult = NonNullable<void>;
+export type CreditCardsControllerPayClientResult = NonNullable<TransferResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

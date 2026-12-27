@@ -334,22 +334,22 @@ export class TransactionsService {
     });
   }
 
-  transactionsControllerUpdate<TData = void>(
+  transactionsControllerUpdate<TData = TransactionResponseDto>(
     id: string,
     updateTransactionDto: UpdateTransactionDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  transactionsControllerUpdate<TData = void>(
+  transactionsControllerUpdate<TData = TransactionResponseDto>(
     id: string,
     updateTransactionDto: UpdateTransactionDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  transactionsControllerUpdate<TData = void>(
+  transactionsControllerUpdate<TData = TransactionResponseDto>(
     id: string,
     updateTransactionDto: UpdateTransactionDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  transactionsControllerUpdate<TData = void>(
+  transactionsControllerUpdate<TData = TransactionResponseDto>(
     id: string,
     updateTransactionDto: UpdateTransactionDto,
     options?: HttpClientObserveOptions,
@@ -422,22 +422,22 @@ export class TransactionsService {
     });
   }
 
-  transactionsControllerReverse<TData = void>(
+  transactionsControllerReverse<TData = TransactionResponseDto>(
     id: string,
     reverseTransactionDto: ReverseTransactionDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  transactionsControllerReverse<TData = void>(
+  transactionsControllerReverse<TData = TransactionResponseDto>(
     id: string,
     reverseTransactionDto: ReverseTransactionDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  transactionsControllerReverse<TData = void>(
+  transactionsControllerReverse<TData = TransactionResponseDto>(
     id: string,
     reverseTransactionDto: ReverseTransactionDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  transactionsControllerReverse<TData = void>(
+  transactionsControllerReverse<TData = TransactionResponseDto>(
     id: string,
     reverseTransactionDto: ReverseTransactionDto,
     options?: HttpClientObserveOptions,
@@ -470,11 +470,11 @@ export type TransactionsControllerGetMovementsResourceResult = NonNullable<
 >;
 
 export type TransactionsControllerCreateClientResult = NonNullable<TransactionResponseDto>;
-export type TransactionsControllerUpdateClientResult = NonNullable<void>;
+export type TransactionsControllerUpdateClientResult = NonNullable<TransactionResponseDto>;
 export type TransactionsControllerRemoveClientResult = NonNullable<
   TransactionResponseDto | HardDeleteTransactionResponseDto
 >;
-export type TransactionsControllerReverseClientResult = NonNullable<void>;
+export type TransactionsControllerReverseClientResult = NonNullable<TransactionResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

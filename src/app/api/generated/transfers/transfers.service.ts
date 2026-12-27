@@ -19,8 +19,10 @@ import type { Observable } from "rxjs";
 import type { AccountMovementResponseDto } from "../models/accountMovementResponseDto";
 import type { CreateTransferDto } from "../models/createTransferDto";
 import type { HardDeleteTransactionResponseDto } from "../models/hardDeleteTransactionResponseDto";
+import type { PaginatedTransferResponseDto } from "../models/paginatedTransferResponseDto";
 import type { ReverseTransferDto } from "../models/reverseTransferDto";
 import type { TransactionResponseDto } from "../models/transactionResponseDto";
+import type { TransferResponseDto } from "../models/transferResponseDto";
 import type { TransfersControllerListParams } from "../models/transfersControllerListParams";
 import type { TransfersControllerRemoveParams } from "../models/transfersControllerRemoveParams";
 import type { UpdateTransferDto } from "../models/updateTransferDto";
@@ -177,17 +179,19 @@ function filterParams(
 }
 export function transfersControllerListResource(
   params: Signal<TransfersControllerListParams | undefined> | undefined,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<PaginatedTransferResponseDto, unknown> & {
+    defaultValue: NoInfer<PaginatedTransferResponseDto>;
+  },
+): HttpResourceRef<PaginatedTransferResponseDto>;
 export function transfersControllerListResource(
   params?: Signal<TransfersControllerListParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<PaginatedTransferResponseDto, unknown>,
+): HttpResourceRef<PaginatedTransferResponseDto | undefined>;
 export function transfersControllerListResource(
   params?: Signal<TransfersControllerListParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<PaginatedTransferResponseDto, unknown>,
+): HttpResourceRef<PaginatedTransferResponseDto | undefined> {
+  return httpResource<PaginatedTransferResponseDto>(() => {
     if (params && params() === undefined) return undefined;
     const request = {
       url: `/api/v1/transfers`,
@@ -199,17 +203,19 @@ export function transfersControllerListResource(
 
 export function transfersControllerGetByIdResource(
   transactionId: Signal<string | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<TransferResponseDto, unknown> & {
+    defaultValue: NoInfer<TransferResponseDto>;
+  },
+): HttpResourceRef<TransferResponseDto>;
 export function transfersControllerGetByIdResource(
   transactionId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<TransferResponseDto, unknown>,
+): HttpResourceRef<TransferResponseDto | undefined>;
 export function transfersControllerGetByIdResource(
   transactionId: Signal<string | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
+  options?: OrvalHttpResourceOptions<TransferResponseDto, unknown>,
+): HttpResourceRef<TransferResponseDto | undefined> {
+  return httpResource<TransferResponseDto>(
     () =>
       transactionId() === undefined
         ? undefined
@@ -293,19 +299,19 @@ function paramsToObject(params: object | undefined): object {
 export class TransfersService {
   private readonly http = inject(HttpClient);
 
-  transfersControllerCreate<TData = void>(
+  transfersControllerCreate<TData = TransferResponseDto>(
     createTransferDto: CreateTransferDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  transfersControllerCreate<TData = void>(
+  transfersControllerCreate<TData = TransferResponseDto>(
     createTransferDto: CreateTransferDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  transfersControllerCreate<TData = void>(
+  transfersControllerCreate<TData = TransferResponseDto>(
     createTransferDto: CreateTransferDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  transfersControllerCreate<TData = void>(
+  transfersControllerCreate<TData = TransferResponseDto>(
     createTransferDto: CreateTransferDto,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -329,22 +335,22 @@ export class TransfersService {
     });
   }
 
-  transfersControllerUpdate<TData = void>(
+  transfersControllerUpdate<TData = TransferResponseDto>(
     transactionId: string,
     updateTransferDto: UpdateTransferDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  transfersControllerUpdate<TData = void>(
+  transfersControllerUpdate<TData = TransferResponseDto>(
     transactionId: string,
     updateTransferDto: UpdateTransferDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  transfersControllerUpdate<TData = void>(
+  transfersControllerUpdate<TData = TransferResponseDto>(
     transactionId: string,
     updateTransferDto: UpdateTransferDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  transfersControllerUpdate<TData = void>(
+  transfersControllerUpdate<TData = TransferResponseDto>(
     transactionId: string,
     updateTransferDto: UpdateTransferDto,
     options?: HttpClientObserveOptions,
@@ -417,22 +423,22 @@ export class TransfersService {
     });
   }
 
-  transfersControllerReverse<TData = void>(
+  transfersControllerReverse<TData = TransactionResponseDto>(
     transactionId: string,
     reverseTransferDto: ReverseTransferDto,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  transfersControllerReverse<TData = void>(
+  transfersControllerReverse<TData = TransactionResponseDto>(
     transactionId: string,
     reverseTransferDto: ReverseTransferDto,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  transfersControllerReverse<TData = void>(
+  transfersControllerReverse<TData = TransactionResponseDto>(
     transactionId: string,
     reverseTransferDto: ReverseTransferDto,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  transfersControllerReverse<TData = void>(
+  transfersControllerReverse<TData = TransactionResponseDto>(
     transactionId: string,
     reverseTransferDto: ReverseTransferDto,
     options?: HttpClientObserveOptions,
@@ -466,18 +472,18 @@ export class TransfersService {
   }
 }
 
-export type TransfersControllerListResourceResult = NonNullable<void>;
-export type TransfersControllerGetByIdResourceResult = NonNullable<void>;
+export type TransfersControllerListResourceResult = NonNullable<PaginatedTransferResponseDto>;
+export type TransfersControllerGetByIdResourceResult = NonNullable<TransferResponseDto>;
 export type TransfersControllerGetMovementsResourceResult = NonNullable<
   AccountMovementResponseDto[]
 >;
 
-export type TransfersControllerCreateClientResult = NonNullable<void>;
-export type TransfersControllerUpdateClientResult = NonNullable<void>;
+export type TransfersControllerCreateClientResult = NonNullable<TransferResponseDto>;
+export type TransfersControllerUpdateClientResult = NonNullable<TransferResponseDto>;
 export type TransfersControllerRemoveClientResult = NonNullable<
   TransactionResponseDto | HardDeleteTransactionResponseDto
 >;
-export type TransfersControllerReverseClientResult = NonNullable<void>;
+export type TransfersControllerReverseClientResult = NonNullable<TransactionResponseDto>;
 
 /**
  * Utility type for httpResource results with status tracking.

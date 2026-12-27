@@ -11,11 +11,16 @@ import type {
 import { HttpHeaders, httpResource } from "@angular/common/http";
 import type { ResourceStatus, Signal } from "@angular/core";
 
+import type { CashFlowItemResponseDto } from "../models/cashFlowItemResponseDto";
+import type { FinancialSummaryMonthlyResponseDto } from "../models/financialSummaryMonthlyResponseDto";
+import type { FinancialSummaryYearlyResponseDto } from "../models/financialSummaryYearlyResponseDto";
+import type { RecentTransactionResponseDto } from "../models/recentTransactionResponseDto";
 import type { SpecialsControllerGetCashFlowParams } from "../models/specialsControllerGetCashFlowParams";
 import type { SpecialsControllerGetCategoriesParams } from "../models/specialsControllerGetCategoriesParams";
 import type { SpecialsControllerGetFinancialSummaryMonthlyParams } from "../models/specialsControllerGetFinancialSummaryMonthlyParams";
 import type { SpecialsControllerGetFinancialSummaryYearlyParams } from "../models/specialsControllerGetFinancialSummaryYearlyParams";
 import type { SpecialsControllerGetRecentTransactionsParams } from "../models/specialsControllerGetRecentTransactionsParams";
+import type { YearlyCategoriesResponseDto } from "../models/yearlyCategoriesResponseDto";
 
 export interface OrvalHttpResourceRequestExtension {
   /** Extra headers merged over generated headers. Pass a function to read signals reactively. */
@@ -169,17 +174,19 @@ function filterParams(
 }
 export function specialsControllerGetFinancialSummaryYearlyResource(
   params: Signal<SpecialsControllerGetFinancialSummaryYearlyParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<FinancialSummaryYearlyResponseDto, unknown> & {
+    defaultValue: NoInfer<FinancialSummaryYearlyResponseDto>;
+  },
+): HttpResourceRef<FinancialSummaryYearlyResponseDto>;
 export function specialsControllerGetFinancialSummaryYearlyResource(
   params: Signal<SpecialsControllerGetFinancialSummaryYearlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<FinancialSummaryYearlyResponseDto, unknown>,
+): HttpResourceRef<FinancialSummaryYearlyResponseDto | undefined>;
 export function specialsControllerGetFinancialSummaryYearlyResource(
   params: Signal<SpecialsControllerGetFinancialSummaryYearlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<FinancialSummaryYearlyResponseDto, unknown>,
+): HttpResourceRef<FinancialSummaryYearlyResponseDto | undefined> {
+  return httpResource<FinancialSummaryYearlyResponseDto>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/specials/financial-summary-yearly`,
@@ -191,17 +198,19 @@ export function specialsControllerGetFinancialSummaryYearlyResource(
 
 export function specialsControllerGetFinancialSummaryMonthlyResource(
   params: Signal<SpecialsControllerGetFinancialSummaryMonthlyParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<FinancialSummaryMonthlyResponseDto, unknown> & {
+    defaultValue: NoInfer<FinancialSummaryMonthlyResponseDto>;
+  },
+): HttpResourceRef<FinancialSummaryMonthlyResponseDto>;
 export function specialsControllerGetFinancialSummaryMonthlyResource(
   params: Signal<SpecialsControllerGetFinancialSummaryMonthlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<FinancialSummaryMonthlyResponseDto, unknown>,
+): HttpResourceRef<FinancialSummaryMonthlyResponseDto | undefined>;
 export function specialsControllerGetFinancialSummaryMonthlyResource(
   params: Signal<SpecialsControllerGetFinancialSummaryMonthlyParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<FinancialSummaryMonthlyResponseDto, unknown>,
+): HttpResourceRef<FinancialSummaryMonthlyResponseDto | undefined> {
+  return httpResource<FinancialSummaryMonthlyResponseDto>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/specials/financial-summary-monthly`,
@@ -213,17 +222,19 @@ export function specialsControllerGetFinancialSummaryMonthlyResource(
 
 export function specialsControllerGetCashFlowResource(
   params: Signal<SpecialsControllerGetCashFlowParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<CashFlowItemResponseDto[], unknown> & {
+    defaultValue: NoInfer<CashFlowItemResponseDto[]>;
+  },
+): HttpResourceRef<CashFlowItemResponseDto[]>;
 export function specialsControllerGetCashFlowResource(
   params: Signal<SpecialsControllerGetCashFlowParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<CashFlowItemResponseDto[], unknown>,
+): HttpResourceRef<CashFlowItemResponseDto[] | undefined>;
 export function specialsControllerGetCashFlowResource(
   params: Signal<SpecialsControllerGetCashFlowParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<CashFlowItemResponseDto[], unknown>,
+): HttpResourceRef<CashFlowItemResponseDto[] | undefined> {
+  return httpResource<CashFlowItemResponseDto[]>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/specials/cash-flow`,
@@ -235,17 +246,19 @@ export function specialsControllerGetCashFlowResource(
 
 export function specialsControllerGetCategoriesResource(
   params: Signal<SpecialsControllerGetCategoriesParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<YearlyCategoriesResponseDto, unknown> & {
+    defaultValue: NoInfer<YearlyCategoriesResponseDto>;
+  },
+): HttpResourceRef<YearlyCategoriesResponseDto>;
 export function specialsControllerGetCategoriesResource(
   params: Signal<SpecialsControllerGetCategoriesParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<YearlyCategoriesResponseDto, unknown>,
+): HttpResourceRef<YearlyCategoriesResponseDto | undefined>;
 export function specialsControllerGetCategoriesResource(
   params: Signal<SpecialsControllerGetCategoriesParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<YearlyCategoriesResponseDto, unknown>,
+): HttpResourceRef<YearlyCategoriesResponseDto | undefined> {
+  return httpResource<YearlyCategoriesResponseDto>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/specials/yearly-categories`,
@@ -257,17 +270,19 @@ export function specialsControllerGetCategoriesResource(
 
 export function specialsControllerGetRecentTransactionsResource(
   params: Signal<SpecialsControllerGetRecentTransactionsParams | undefined>,
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
+  options: OrvalHttpResourceOptions<RecentTransactionResponseDto[], unknown> & {
+    defaultValue: NoInfer<RecentTransactionResponseDto[]>;
+  },
+): HttpResourceRef<RecentTransactionResponseDto[]>;
 export function specialsControllerGetRecentTransactionsResource(
   params: Signal<SpecialsControllerGetRecentTransactionsParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
+  options?: OrvalHttpResourceOptions<RecentTransactionResponseDto[], unknown>,
+): HttpResourceRef<RecentTransactionResponseDto[] | undefined>;
 export function specialsControllerGetRecentTransactionsResource(
   params: Signal<SpecialsControllerGetRecentTransactionsParams | undefined>,
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(() => {
+  options?: OrvalHttpResourceOptions<RecentTransactionResponseDto[], unknown>,
+): HttpResourceRef<RecentTransactionResponseDto[] | undefined> {
+  return httpResource<RecentTransactionResponseDto[]>(() => {
     if (params() === undefined) return undefined;
     const request = {
       url: `/api/v1/specials/recent-transactions`,
@@ -277,11 +292,16 @@ export function specialsControllerGetRecentTransactionsResource(
   }, options);
 }
 
-export type SpecialsControllerGetFinancialSummaryYearlyResourceResult = NonNullable<void>;
-export type SpecialsControllerGetFinancialSummaryMonthlyResourceResult = NonNullable<void>;
-export type SpecialsControllerGetCashFlowResourceResult = NonNullable<void>;
-export type SpecialsControllerGetCategoriesResourceResult = NonNullable<void>;
-export type SpecialsControllerGetRecentTransactionsResourceResult = NonNullable<void>;
+export type SpecialsControllerGetFinancialSummaryYearlyResourceResult =
+  NonNullable<FinancialSummaryYearlyResponseDto>;
+export type SpecialsControllerGetFinancialSummaryMonthlyResourceResult =
+  NonNullable<FinancialSummaryMonthlyResponseDto>;
+export type SpecialsControllerGetCashFlowResourceResult = NonNullable<CashFlowItemResponseDto[]>;
+export type SpecialsControllerGetCategoriesResourceResult =
+  NonNullable<YearlyCategoriesResponseDto>;
+export type SpecialsControllerGetRecentTransactionsResourceResult = NonNullable<
+  RecentTransactionResponseDto[]
+>;
 
 /**
  * Utility type for httpResource results with status tracking.
