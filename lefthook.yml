@@ -3,7 +3,8 @@ pre-commit:
   commands:
     lint:
       glob: "*.{js,ts}"
-      run: pnpm exec oxlint {staged_files}
+      exclude: "src/app/api/generated/.*"
+      run: pnpm exec oxlint --no-error-on-unmatched-pattern {staged_files}
     format:
       glob: "*.{js,ts,html,json,css,md}"
       run: pnpm exec oxfmt {staged_files}
