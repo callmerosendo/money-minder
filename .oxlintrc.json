@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "jsdoc"],
-  "ignorePatterns": [".agents/**"],
+  "ignorePatterns": [".agents/**", "src/app/api/generated/**"],
   "categories": {
     "correctness": "error"
   },
