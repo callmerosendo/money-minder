@@ -3,24 +3,19 @@ import {
   patchState,
   signalStore,
   withComputed,
-  withHooks,
   withMethods,
+  withProps,
   withState,
 } from "@ngrx/signals";
-import {
-  addEntity,
-  removeAllEntities,
-  removeEntity,
-  setAllEntities,
-  updateEntity,
-  withEntities,
-} from "@ngrx/signals/entities";
 import { firstValueFrom } from "rxjs";
 
-import type { CreateCategoryPayload, UpdateCategoryPayload } from "@app/models/API_REQUESTS.model";
-import type { Category } from "@app/models/API_RESPONSES.model";
-import { ApiCallsService } from "@app/services/api-calls.service";
-import { FormSubmitService } from "@app/services/form-submit.service";
+import {
+  CategoriesService,
+  categoriesControllerGetCategoriesResource,
+} from "@app/api/generated/categories/categories.service";
+import type { CategoryResponseDto } from "@app/api/generated/models/categoryResponseDto";
+import type { CreateCategoryDto } from "@app/api/generated/models/createCategoryDto";
+import type { UpdateCategoryDto } from "@app/api/generated/models/updateCategoryDto";
 import { extractApiErrorMessage } from "@app/utils/api-error";
 import { isBrowserPlatform } from "@app/utils/platform";
 import {
@@ -30,17 +25,15 @@ import {
 } from "@app/utils/transaction-categories";
 
 type TransactionCategoriesState = {
-  loading: boolean;
   saving: boolean;
   seeding: boolean;
-  error: string | null;
+  seedError: string | null;
 };
 
 const initialState: TransactionCategoriesState = {
-  loading: false,
   saving: false,
   seeding: false,
-  error: null,
+  seedError: null,
 };
 
 export const TRANSACTION_CATEGORIES_STATE = new InjectionToken<TransactionCategoriesState>(
@@ -51,43 +44,60 @@ export const TRANSACTION_CATEGORIES_STATE = new InjectionToken<TransactionCatego
 export const TransactionCategoriesStore = signalStore(
   { providedIn: "root" },
   withState(() => inject(TRANSACTION_CATEGORIES_STATE)),
-  withEntities<Category>(),
-  withComputed(({ entities }) => ({
-    categories: computed(() => sortCategories(entities())),
+  withProps(() => ({
+    _categoriesResource: isBrowserPlatform() ? categoriesControllerGetCategoriesResource() : null,
   })),
-  withMethods((store, api = inject(ApiCallsService), formSubmit = inject(FormSubmitService)) => ({
-    clearCategories: () => patchState(store, removeAllEntities(), {}),
-
-    async loadCategories(): Promise<void> {
-      patchState(store, { loading: true, error: null });
-      try {
-        const categories = await firstValueFrom(api.getCategories());
-        patchState(store, setAllEntities(categories), { loading: false });
-      } catch (e) {
-        console.error("Error fetching transaction categories:", e);
-        patchState(store, {
-          loading: false,
-          error: extractApiErrorMessage(e, "No se pudieron obtener las categorías."),
-        });
-      }
+  withComputed(({ _categoriesResource, seedError }) => ({
+    categories: computed<CategoryResponseDto[]>(() => {
+      if (!_categoriesResource || !_categoriesResource.hasValue()) return [];
+      return sortCategories(_categoriesResource.value());
+    }),
+    loading: computed(() => _categoriesResource?.isLoading() ?? false),
+    error: computed<string | null>(() => {
+      if (seedError()) return seedError();
+      const resourceError = _categoriesResource?.error();
+      return resourceError
+        ? extractApiErrorMessage(resourceError, "No se pudieron obtener las categorías.")
+        : null;
+    }),
+  })),
+  withComputed(({ _categoriesResource }) => ({
+    canSeed: computed(
+      () =>
+        !!_categoriesResource && _categoriesResource.hasValue() && !_categoriesResource.isLoading(),
+    ),
+  })),
+  withMethods((store, categoriesApi = inject(CategoriesService)) => ({
+    clearCategories: () => {
+      store._categoriesResource?.set([]);
+      patchState(store, { seedError: null });
     },
 
-    async createCategory(payload: CreateCategoryPayload): Promise<Category> {
-      patchState(store, { saving: true });
+    async loadCategories(): Promise<void> {
+      patchState(store, { seedError: null });
+      store._categoriesResource?.reload();
+    },
+
+    async createCategory(payload: CreateCategoryDto): Promise<CategoryResponseDto> {
+      patchState(store, { saving: true, seedError: null });
       try {
-        const category = await firstValueFrom(formSubmit.createCategory(payload));
-        patchState(store, addEntity(category));
+        const category = await firstValueFrom(
+          categoriesApi.categoriesControllerCreateCategory(payload),
+        );
+        store._categoriesResource?.reload();
         return category;
       } finally {
         patchState(store, { saving: false });
       }
     },
 
-    async updateCategory(id: string, payload: UpdateCategoryPayload): Promise<Category> {
-      patchState(store, { saving: true });
+    async updateCategory(id: string, payload: UpdateCategoryDto): Promise<CategoryResponseDto> {
+      patchState(store, { saving: true, seedError: null });
       try {
-        const category = await firstValueFrom(formSubmit.updateCategory(id, payload));
-        patchState(store, updateEntity({ id, changes: category }));
+        const category = await firstValueFrom(
+          categoriesApi.categoriesControllerUpdateCategory(id, payload),
+        );
+        store._categoriesResource?.reload();
         return category;
       } finally {
         patchState(store, { saving: false });
@@ -95,50 +105,48 @@ export const TransactionCategoriesStore = signalStore(
     },
 
     async deleteCategory(id: string): Promise<void> {
-      await firstValueFrom(formSubmit.deleteCategory(id));
-      patchState(store, removeEntity(id));
+      await firstValueFrom(categoriesApi.categoriesControllerDeleteCategory(id));
+      store._categoriesResource?.reload();
     },
 
     async seedDefaultCategories(): Promise<number> {
-      patchState(store, { seeding: true, error: null });
-      let created = 0;
-      try {
-        patchState(store, setAllEntities(await firstValueFrom(api.getCategories())));
+      if (!store.canSeed()) throw new Error("categories_not_ready");
 
+      patchState(store, { seeding: true, seedError: null });
+      const existing = [...store.categories()];
+      let created = 0;
+
+      try {
         for (const { group, type } of DEFAULT_CATEGORY_GROUPS) {
           for (const rawName of defaultCategoriesByGroup[group] ?? []) {
             const name = rawName.trim();
             if (!name) continue;
 
-            const exists = store
-              .entities()
-              .some((c) => c.type === type && c.name.trim().toLowerCase() === name.toLowerCase());
+            const exists = existing.some(
+              (c) => c.type === type && c.name.trim().toLowerCase() === name.toLowerCase(),
+            );
             if (exists) continue;
 
-            patchState(
-              store,
-              addEntity(await firstValueFrom(formSubmit.createCategory({ name, type }))),
+            const category = await firstValueFrom(
+              categoriesApi.categoriesControllerCreateCategory({ name, type }),
             );
+            existing.push(category);
             created++;
           }
         }
       } catch (e) {
         console.error("Error seeding default categories:", e);
         patchState(store, {
-          error: extractApiErrorMessage(
+          seedError: extractApiErrorMessage(
             e,
             "No se pudieron importar las categorías predeterminadas.",
           ),
         });
       } finally {
         patchState(store, { seeding: false });
+        if (created > 0) store._categoriesResource?.reload();
       }
       return created;
     },
   })),
-  withHooks({
-    onInit(store) {
-      if (isBrowserPlatform()) void store.loadCategories();
-    },
-  }),
 );
