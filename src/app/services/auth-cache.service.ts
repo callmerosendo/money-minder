@@ -119,6 +119,7 @@ export class AuthCacheService {
     }
 
     this.clearUser();
+    window.location.assign("/login");
     return true;
   }
 
