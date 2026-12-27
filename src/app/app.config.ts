@@ -9,6 +9,7 @@ import {
 } from "@angular/router";
 
 import { routes } from "./app.routes";
+import { apiBaseUrlInterceptor } from "./core/interceptors/api-base-url.interceptor";
 import { authInterceptor } from "./core/interceptors/auth.interceptor";
 import { AppTitleStrategy } from "./strategies/title";
 
@@ -16,7 +17,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideClientHydration(withNoIncrementalHydration()),
     provideZonelessChangeDetection(),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([apiBaseUrlInterceptor, authInterceptor])),
     provideRouter(
       routes,
       withComponentInputBinding(),
