@@ -1,10 +1,10 @@
-@if (!quote.loading()) {
+@if (!store.loading()) {
   <figure class="border-t-2 border-rule-2 py-6">
     <blockquote class="max-w-[52ch] font-sans text-2xl leading-tight text-ink">
-      “{{ quote.displayQuote().phrase }}”
+      “{{ store.displayQuote().phrase }}”
     </blockquote>
     <figcaption class="mt-3 text-sm text-muted">
-      {{ quote.displayQuote().character }} en {{ quote.displayQuote().movie }}
+      {{ store.displayQuote().character }} en {{ store.displayQuote().movie }}
     </figcaption>
   </figure>
 }

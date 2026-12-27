@@ -7,6 +7,5 @@ import { QuoteStore } from "@app/store/quote.store";
   templateUrl: "./quote.component.html",
 })
 export class QuoteComponent {
-  readonly store = inject(QuoteStore);
-  quote = this.store;
+  protected readonly store = inject(QuoteStore);
 }
