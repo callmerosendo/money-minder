@@ -9,13 +9,8 @@ import {
 } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 
-import type {
-  Account,
-  AccountType,
-  Category,
-  Transaction,
-  UpdateTransactionPayload,
-} from "@app/models";
+import type { AccountResponseDto } from "@app/api/generated/models/accountResponseDto";
+import type { AccountType, Category, Transaction, UpdateTransactionPayload } from "@app/models";
 import { AlertService } from "@app/services";
 import { isValidPositiveMoney, moneyToNumber } from "@app/utils";
 
@@ -43,7 +38,7 @@ const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
 export class ModalEditTransactionComponent implements OnInit {
   transaction = input.required<Transaction>();
   categories = input.required<Category[]>();
-  accounts = input.required<Account[]>();
+  accounts = input.required<AccountResponseDto[]>();
   saving = input(false);
 
   save = output<UpdateTransactionPayload>();

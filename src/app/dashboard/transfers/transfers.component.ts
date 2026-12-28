@@ -50,7 +50,7 @@ export default class TransfersComponent {
   readonly loading = signal(false);
 
   readonly accounts = computed(() =>
-    this.accountsStore.accounts().filter((account) => account.isActive),
+    this.accountsStore.accounts().filter((account) => account.is_active),
   );
 
   /** Credit cards cannot be the source of a transfer. */
@@ -188,11 +188,11 @@ export default class TransfersComponent {
   private async refreshData(): Promise<void> {
     const results = await Promise.allSettled([
       this.store.updateTransfers(),
-      this.accountsStore.updateAccounts(),
+      this.accountsStore.reloadAccounts(),
       this.creditCardsStore.updateCreditCards(),
       this.transactionsStore.updateTransactions(),
       this.financialSummaryStore.updateFinancialSummary(),
-      this.cashFlowStore.updateCashFlow(),
+      this.cashFlowStore.reloadCashFlow(),
     ]);
 
     for (const result of results) {

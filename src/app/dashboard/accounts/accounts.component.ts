@@ -3,8 +3,9 @@ import { Component, HostListener, computed, inject, signal } from "@angular/core
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 
+import type { AccountResponseDto } from "@app/api/generated/models/accountResponseDto";
 import { SubmitBttnComponent } from "@app/core/submit-bttn/submit-bttn.component";
-import type { ApiAccount, WritableAccountType } from "@app/models/api.model";
+import type { WritableAccountType } from "@app/models/api.model";
 import type { AccountType } from "@app/models/API_RESPONSES.model";
 import { AlertService } from "@app/services/alert.service";
 import { AccountsStore } from "@app/store/accounts.store";
@@ -31,7 +32,7 @@ export default class AccountsComponent {
   readonly accounts = computed(() =>
     this.store.accounts().filter((account) => account.type !== "credit_card"),
   );
-  readonly archiveTarget = signal<ApiAccount | null>(null);
+  readonly archiveTarget = signal<AccountResponseDto | null>(null);
 
   readonly accountTypes: Array<{ value: WritableAccountType; label: string }> = [
     { value: "bank", label: "Banco" },
@@ -102,7 +103,7 @@ export default class AccountsComponent {
     }
   }
 
-  openArchive(account: ApiAccount): void {
+  openArchive(account: AccountResponseDto): void {
     this.archiveTarget.set(account);
   }
 

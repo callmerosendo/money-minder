@@ -24,10 +24,10 @@ export class LedgerRefreshService {
   async refreshAll(): Promise<void> {
     const results = await Promise.allSettled([
       this.transactionsStore.updateTransactions(),
-      this.accountsStore.updateAccounts(),
+      this.accountsStore.reloadAccounts(),
       this.creditCardsStore.updateCreditCards(),
       this.financialSummaryStore.updateFinancialSummary(),
-      this.cashFlowStore.updateCashFlow(),
+      this.cashFlowStore.reloadCashFlow(),
       this.categoriesStore.updateCategories(),
     ]);
 

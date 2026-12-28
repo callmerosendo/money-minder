@@ -30,7 +30,7 @@ export default class DebitCardsComponent {
 
   /** Debit cards can only be linked to bank accounts. */
   readonly bankAccounts = computed(() =>
-    this.accountsStore.accounts().filter((account) => account.isActive && account.type === "bank"),
+    this.accountsStore.accounts().filter((account) => account.is_active && account.type === "bank"),
   );
 
   readonly formData = this.buildForm();

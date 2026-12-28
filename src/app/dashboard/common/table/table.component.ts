@@ -9,7 +9,8 @@ import {
   signal,
 } from "@angular/core";
 
-import type { Account, Transaction, UpdateTransactionPayload } from "@app/models";
+import type { AccountResponseDto } from "@app/api/generated/models/accountResponseDto";
+import type { Transaction, UpdateTransactionPayload } from "@app/models";
 import { AlertService, FormSubmitService } from "@app/services";
 import { AccountsStore } from "@app/store/accounts.store";
 import { LedgerRefreshService } from "@app/store/ledger-refresh.service";
@@ -51,11 +52,11 @@ export class TableComponent {
 
   /** Active accounts the edited transaction can be moved to. */
   readonly activeAccounts = computed(() => {
-    const rank = (account: Account) => (account.type === "credit_card" ? 1 : 0);
+    const rank = (account: AccountResponseDto) => (account.type === "credit_card" ? 1 : 0);
 
     return this.accountsStore
       .accounts()
-      .filter((account) => account.isActive)
+      .filter((account) => account.is_active)
       .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   });
 

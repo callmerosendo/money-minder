@@ -41,7 +41,7 @@ export class FormComponent {
   readonly accounts = computed(() =>
     this.accountsStore
       .accounts()
-      .filter((account) => account.isActive && account.type !== "credit_card"),
+      .filter((account) => account.is_active && account.type !== "credit_card"),
   );
 
   readonly creditCards = this.creditCardsStore.creditCards;
