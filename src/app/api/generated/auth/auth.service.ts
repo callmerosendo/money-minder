@@ -109,39 +109,7 @@ export function authControllerGetMeResource(
   );
 }
 
-export function authControllerGoogleResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
-export function authControllerGoogleResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
-export function authControllerGoogleResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
-    () => applyOrvalRequestExtension(`/api/v1/auth/google`, options),
-    options,
-  );
-}
-
-export function authControllerGithubResource(
-  options: OrvalHttpResourceOptions<void, unknown> & { defaultValue: NoInfer<void> },
-): HttpResourceRef<void>;
-export function authControllerGithubResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined>;
-export function authControllerGithubResource(
-  options?: OrvalHttpResourceOptions<void, unknown>,
-): HttpResourceRef<void | undefined> {
-  return httpResource<void>(
-    () => applyOrvalRequestExtension(`/api/v1/auth/github`, options),
-    options,
-  );
-}
-
 export type AuthControllerGetMeResourceResult = NonNullable<AuthProfileResponseDto>;
-export type AuthControllerGoogleResourceResult = NonNullable<void>;
-export type AuthControllerGithubResourceResult = NonNullable<void>;
 
 /**
  * Utility type for httpResource results with status tracking.
