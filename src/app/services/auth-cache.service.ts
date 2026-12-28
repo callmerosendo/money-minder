@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Injectable, PLATFORM_ID, computed, inject, signal } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
@@ -46,9 +46,10 @@ const toUser = (session: ApiSession | null): User | null => {
 @Injectable({
   providedIn: "root",
 })
-export class AuthCacheService {
+export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly sessionError = signal(false);
   private sessionRequest: Promise<User | null> | null = null;
 
   private readonly currentUser = signal<User | null>(null);
@@ -57,6 +58,7 @@ export class AuthCacheService {
   readonly user = this.currentUser.asReadonly();
   readonly loading = this.loadingSession.asReadonly();
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
+  readonly hasSessionError = this.sessionError.asReadonly();
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
@@ -84,6 +86,7 @@ export class AuthCacheService {
   }
 
   private async fetchSession(): Promise<User | null> {
+    this.sessionError.set(false);
     try {
       const session = await firstValueFrom(
         this.http.get<ApiSession | null>(`${AUTH_BASE_URL}/get-session`),
@@ -91,8 +94,11 @@ export class AuthCacheService {
       const user = toUser(session);
       this.currentUser.set(user);
       return user;
-    } catch {
+    } catch (e) {
+      const unauthorized = e instanceof HttpErrorResponse && e.status === 401;
       this.currentUser.set(null);
+      this.sessionError.set(!unauthorized);
+      if (!unauthorized) this.sessionRequest = null;
       return null;
     }
   }
