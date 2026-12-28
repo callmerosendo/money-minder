@@ -4,7 +4,7 @@ import { RouterLink } from "@angular/router";
 
 import { LoginBttnComponent } from "@app/core/login-bttn";
 import { NavigationBttnComponent } from "@app/core/navigation-bttn";
-import { AuthCacheService } from "@app/services/auth-cache.service";
+import { AuthService } from "@app/services/auth-cache.service";
 
 @Component({
   selector: "app-navbar",
@@ -12,19 +12,12 @@ import { AuthCacheService } from "@app/services/auth-cache.service";
   imports: [RouterLink, NavigationBttnComponent, LoginBttnComponent],
 })
 export class NavBarComponent implements OnInit, OnDestroy {
-  private authCacheService;
+  private readonly auth = inject(AuthService);
 
   private isSideBarOpen = false;
   private navbar: HTMLElement | null = null;
   private observer: IntersectionObserver | null = null;
-  private platformId;
-  isLogged;
-
-  constructor() {
-    this.authCacheService = inject(AuthCacheService);
-    this.isLogged = this.authCacheService.isLoggedIn;
-    this.platformId = inject(PLATFORM_ID);
-  }
+  private platformId = inject(PLATFORM_ID);
 
   ngOnInit() {
     if (!isPlatformBrowser(this.platformId)) return;

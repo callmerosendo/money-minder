@@ -3,7 +3,7 @@ import { Component, inject } from "@angular/core";
 import { Router, RouterLink, RouterLinkActive } from "@angular/router";
 
 import { BtnLoginComponent } from "@app/btn-login";
-import { AuthCacheService } from "@app/services/auth-cache.service";
+import { AuthService } from "@app/services/auth-cache.service";
 
 @Component({
   selector: "app-sidebar",
@@ -11,22 +11,11 @@ import { AuthCacheService } from "@app/services/auth-cache.service";
   imports: [NgOptimizedImage, RouterLink, RouterLinkActive, BtnLoginComponent, CommonModule],
 })
 export class SidebarComponent {
-  private readonly authCacheService;
-  private readonly router;
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   /** Match each router link exactly so only the current section is active. */
   readonly linkMatch = { exact: true } as const;
-
-  isLogged;
-  user;
-
-  constructor() {
-    this.authCacheService = inject(AuthCacheService);
-    this.router = inject(Router);
-
-    this.isLogged = this.authCacheService.isLoggedIn;
-    this.user = this.authCacheService.user;
-  }
 
   isSidebarOpen = false;
 
@@ -41,7 +30,7 @@ export class SidebarComponent {
   }
 
   async logOut() {
-    const signedOut = await this.authCacheService.logout();
+    const signedOut = await this.auth.logout();
     if (signedOut) {
       await this.router.navigate(["/login"]);
     }

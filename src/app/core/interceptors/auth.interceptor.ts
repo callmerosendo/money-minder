@@ -5,7 +5,7 @@ import { Router } from "@angular/router";
 import { catchError, throwError } from "rxjs";
 
 import { API_ORIGIN, AUTH_BASE_URL } from "@app/constants/api";
-import { AuthCacheService } from "@app/services/auth-cache.service";
+import { AuthService } from "@app/services/auth-cache.service";
 
 const isApiRequest = (url: string): boolean => url.startsWith(API_ORIGIN);
 
@@ -33,8 +33,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         isPlatformBrowser(platformId) &&
         !isAuthSessionEndpoint(req.url)
       ) {
-        const authCache = injector.get(AuthCacheService);
-        authCache.clearUser();
+        const auth = injector.get(AuthService);
+        auth.clearUser();
         if (!router.url.startsWith("/login")) {
           void router.navigate(["/login"]);
         }

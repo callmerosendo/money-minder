@@ -35,13 +35,13 @@
             >Términos y Condiciones</a
           >
         </li>
-        @if (isLogged()) {
+        @if (auth.isLoggedIn()) {
           <li>
             <a routerLink="/settings" class="nav__link">Ajustes</a>
           </li>
         }
         <li class="pt-2 md:pt-0">
-          @if (isLogged()) {
+          @if (auth.isLoggedIn()) {
             <app-navigation-bttn [text]="'Ir al Dashboard'" [navigateTo]="'/dashboard'" />
           } @else {
             <app-login-bttn [text]="'Iniciar sesión'" variant="quiet" />

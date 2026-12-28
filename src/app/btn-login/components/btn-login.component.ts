@@ -2,7 +2,7 @@ import { NgOptimizedImage } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
 
 import { NavigationBttnComponent } from "@app/core/navigation-bttn";
-import { AuthCacheService } from "@app/services/auth-cache.service";
+import { AuthService } from "@app/services/auth-cache.service";
 
 @Component({
   selector: "app-btn-login",
@@ -10,23 +10,23 @@ import { AuthCacheService } from "@app/services/auth-cache.service";
   imports: [NgOptimizedImage, NavigationBttnComponent],
 })
 export class BtnLoginComponent {
-  private readonly authCache = inject(AuthCacheService);
+  private readonly auth = inject(AuthService);
 
-  readonly user = this.authCache.user;
-  readonly isLogged = this.authCache.isLoggedIn;
+  readonly user = this.auth.user;
+  readonly isLogged = this.auth.isLoggedIn;
   readonly loginError = signal(false);
 
   redirectTo(provider: "google" | "github"): void {
     this.loginError.set(false);
     try {
-      this.authCache.login(provider);
+      this.auth.login(provider);
     } catch {
       this.loginError.set(true);
     }
   }
 
   async logout(): Promise<void> {
-    await this.authCache.logout();
+    await this.auth.logout();
   }
 
   onAvatarError(event: Event): void {

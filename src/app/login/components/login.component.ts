@@ -1,7 +1,7 @@
 import { Component, inject } from "@angular/core";
 
 import { BtnLoginComponent } from "@app/btn-login";
-import { AuthCacheService } from "@app/services/auth-cache.service";
+import { AuthService } from "@app/services/auth-cache.service";
 
 @Component({
   imports: [BtnLoginComponent],
@@ -9,5 +9,5 @@ import { AuthCacheService } from "@app/services/auth-cache.service";
   templateUrl: "./login.component.html",
 })
 export default class LoginComponent {
-  readonly isLogged = inject(AuthCacheService).isLoggedIn;
+  readonly isLogged = inject(AuthService).isLoggedIn;
 }

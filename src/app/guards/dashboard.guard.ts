@@ -2,13 +2,13 @@ import { isPlatformBrowser } from "@angular/common";
 import { inject, Injectable, PLATFORM_ID } from "@angular/core";
 import { type CanActivateChild, Router } from "@angular/router";
 
-import { AuthCacheService } from "@app/services";
+import { AuthService } from "@app/services";
 
 @Injectable({
   providedIn: "root",
 })
 export default class DashboardGuard implements CanActivateChild {
-  private readonly auth = inject(AuthCacheService);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
 
